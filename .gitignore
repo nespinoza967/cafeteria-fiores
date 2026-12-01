@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Entorno virtual
+venv/
+.venv/
+env/
+
+# Base de datos local (los datos de prueba van en un fixture)
+db.sqlite3
+
+# Variables de entorno (solo se sube .env.example)
+.env
+.env.*
+!.env.example
+
+# Node / React
+node_modules/
+dist/
+
+# Editor / sistema
+*.swp
+.vscode/
+.idea/
+.DS_Store
+
+# Enunciado de la evaluación
+*.pdf
