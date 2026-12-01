@@ -1,0 +1,378 @@
+[
+  {
+    "model": "fiorecore.categoria",
+    "pk": 1,
+    "fields": {
+      "nombre": "Bebidas calientes",
+      "descripcion": "Café, té y chocolate",
+      "activa": true
+    }
+  },
+  {
+    "model": "fiorecore.categoria",
+    "pk": 2,
+    "fields": {
+      "nombre": "Bebidas frías",
+      "descripcion": "Jugos, bebidas y aguas",
+      "activa": true
+    }
+  },
+  {
+    "model": "fiorecore.categoria",
+    "pk": 3,
+    "fields": {
+      "nombre": "Sándwiches",
+      "descripcion": "Sándwiches y wraps preparados",
+      "activa": true
+    }
+  },
+  {
+    "model": "fiorecore.categoria",
+    "pk": 4,
+    "fields": {
+      "nombre": "Pastelería",
+      "descripcion": "Queques, galletas y dulces",
+      "activa": true
+    }
+  },
+  {
+    "model": "fiorecore.categoria",
+    "pk": 5,
+    "fields": {
+      "nombre": "Snacks",
+      "descripcion": "Colaciones y picoteo",
+      "activa": true
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 1,
+    "fields": {
+      "categoria": 1,
+      "codigo": "CAF-001",
+      "nombre": "Café americano",
+      "precio": 1200,
+      "stock": 50,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 2,
+    "fields": {
+      "categoria": 1,
+      "codigo": "CAF-002",
+      "nombre": "Café cortado",
+      "precio": 1400,
+      "stock": 40,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 3,
+    "fields": {
+      "categoria": 1,
+      "codigo": "CAF-003",
+      "nombre": "Capuchino",
+      "precio": 1800,
+      "stock": 30,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 4,
+    "fields": {
+      "categoria": 1,
+      "codigo": "CAF-004",
+      "nombre": "Té de hierbas",
+      "precio": 900,
+      "stock": 0,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 5,
+    "fields": {
+      "categoria": 1,
+      "codigo": "CAF-005",
+      "nombre": "Chocolate caliente",
+      "precio": 1600,
+      "stock": 25,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 6,
+    "fields": {
+      "categoria": 2,
+      "codigo": "CAF-006",
+      "nombre": "Jugo natural de naranja",
+      "precio": 2000,
+      "stock": 15,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 7,
+    "fields": {
+      "categoria": 2,
+      "codigo": "CAF-007",
+      "nombre": "Bebida en lata",
+      "precio": 1000,
+      "stock": 60,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 8,
+    "fields": {
+      "categoria": 2,
+      "codigo": "CAF-008",
+      "nombre": "Agua mineral",
+      "precio": 800,
+      "stock": 80,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 9,
+    "fields": {
+      "categoria": 2,
+      "codigo": "CAF-009",
+      "nombre": "Café helado",
+      "precio": 2200,
+      "stock": 10,
+      "disponible": false,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 10,
+    "fields": {
+      "categoria": 3,
+      "codigo": "CAF-010",
+      "nombre": "Sándwich de jamón queso",
+      "precio": 2500,
+      "stock": 20,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 11,
+    "fields": {
+      "categoria": 3,
+      "codigo": "CAF-011",
+      "nombre": "Barros Luco",
+      "precio": 3500,
+      "stock": 12,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 12,
+    "fields": {
+      "categoria": 3,
+      "codigo": "CAF-012",
+      "nombre": "Wrap de pollo",
+      "precio": 3200,
+      "stock": 0,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 13,
+    "fields": {
+      "categoria": 3,
+      "codigo": "CAF-013",
+      "nombre": "Sándwich vegetariano",
+      "precio": 2800,
+      "stock": 8,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 14,
+    "fields": {
+      "categoria": 4,
+      "codigo": "CAF-014",
+      "nombre": "Queque de vainilla",
+      "precio": 1100,
+      "stock": 18,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 15,
+    "fields": {
+      "categoria": 4,
+      "codigo": "CAF-015",
+      "nombre": "Galletas de avena",
+      "precio": 700,
+      "stock": 40,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 16,
+    "fields": {
+      "categoria": 4,
+      "codigo": "CAF-016",
+      "nombre": "Brownie",
+      "precio": 1300,
+      "stock": 22,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 17,
+    "fields": {
+      "categoria": 4,
+      "codigo": "CAF-017",
+      "nombre": "Kuchen de manzana",
+      "precio": 1900,
+      "stock": 6,
+      "disponible": false,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 18,
+    "fields": {
+      "categoria": 5,
+      "codigo": "CAF-018",
+      "nombre": "Papas fritas",
+      "precio": 900,
+      "stock": 35,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 19,
+    "fields": {
+      "categoria": 5,
+      "codigo": "CAF-019",
+      "nombre": "Barra de cereal",
+      "precio": 600,
+      "stock": 50,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 20,
+    "fields": {
+      "categoria": 5,
+      "codigo": "CAF-020",
+      "nombre": "Mix de frutos secos",
+      "precio": 1500,
+      "stock": 14,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 21,
+    "fields": {
+      "categoria": 5,
+      "codigo": "CAF-021",
+      "nombre": "Maní salado",
+      "precio": 500,
+      "stock": 30,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "fiorecore.producto",
+    "pk": 22,
+    "fields": {
+      "categoria": 2,
+      "codigo": "CAF-022",
+      "nombre": "Té helado",
+      "precio": 1500,
+      "stock": 20,
+      "disponible": true,
+      "creado": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "username": "encargado",
+      "first_name": "Encargado",
+      "last_name": "Fiores",
+      "email": "encargado@fiores.cl",
+      "is_staff": true,
+      "is_superuser": true,
+      "is_active": true,
+      "password": "pbkdf2_sha256$1000000$7zNgebeoFr1d3tF4Mt9rbq$LvfyaTXXZ+vakfbZkERLiVKZg9/elR04A7VsaPQo2ro=",
+      "date_joined": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "username": "cliente1",
+      "first_name": "Camila",
+      "last_name": "Rojas",
+      "email": "cliente1@fiores.cl",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "password": "pbkdf2_sha256$1000000$NnWEczL0S0nfEbiX3GDK5l$4SIUQBJl7KuTuMwl3HQsmqwEpwXIi5mvXZPMrNqFsts=",
+      "date_joined": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+      "username": "cliente2",
+      "first_name": "Diego",
+      "last_name": "Muñoz",
+      "email": "cliente2@fiores.cl",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "password": "pbkdf2_sha256$1000000$gOfDL4vBKy66ceeg4iELbR$OlwZbbxHM4cYf0oL4dqX4brrJmX2DHAFZPnVLK4yJwI=",
+      "date_joined": "2026-12-01T12:00:00Z"
+    }
+  }
+]
