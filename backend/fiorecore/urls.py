@@ -6,6 +6,8 @@ from . import views
 
 # Las rutas de la API se registran aquí y quedan bajo el prefijo /api/
 router = DefaultRouter()
+router.register('categorias', views.CategoriaViewSet, basename='categoria')
+router.register('productos', views.ProductoViewSet, basename='producto')
 
 urlpatterns = [
     path('auth/login/', TokenObtainPairView.as_view(), name='login'),
