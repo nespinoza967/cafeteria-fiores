@@ -8,6 +8,7 @@ from . import views
 router = DefaultRouter()
 router.register('categorias', views.CategoriaViewSet, basename='categoria')
 router.register('productos', views.ProductoViewSet, basename='producto')
+router.register('pedidos', views.PedidoViewSet, basename='pedido')
 
 urlpatterns = [
     path('auth/login/', TokenObtainPairView.as_view(), name='login'),

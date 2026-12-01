@@ -1,11 +1,20 @@
-from django.db.models import ProtectedError, Q
+from django.db import transaction
+from django.db.models import F, ProtectedError, Q
+from django.utils import timezone
 from rest_framework import status, viewsets
-from rest_framework.decorators import api_view
+from rest_framework.decorators import action, api_view
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
-from .models import Categoria, Producto
+from .models import Categoria, Pedido, Producto
 from .permissions import EsEncargadoOSoloLectura
-from .serializers import CategoriaSerializer, ProductoSerializer, UsuarioSerializer
+from .serializers import (
+    CategoriaSerializer,
+    CrearPedidoSerializer,
+    PedidoSerializer,
+    ProductoSerializer,
+    UsuarioSerializer,
+)
 
 
 @api_view(['GET'])
@@ -84,3 +93,73 @@ class ProductoViewSet(EliminarProtegidoMixin, viewsets.ModelViewSet):
             productos = productos.filter(disponible=disponible)
 
         return productos
+
+
+class PedidoViewSet(viewsets.ModelViewSet):
+    """/api/pedidos/
+
+    - Cliente: ve solo sus pedidos (uno ajeno responde 404), los crea y cancela los Pendientes.
+    - Encargado: ve los pedidos del día (?estado=PENDIENTE...) y los avanza en orden.
+    ?fecha=todas permite al encargado ver también días anteriores."""
+
+    serializer_class = PedidoSerializer
+    http_method_names = ['get', 'post', 'head', 'options']
+
+    def get_queryset(self):
+        usuario = self.request.user
+        pedidos = Pedido.objects.select_related('cliente').prefetch_related('detalles__producto')
+        if usuario.is_staff:
+            if self.request.query_params.get('fecha') != 'todas':
+                pedidos = pedidos.filter(fecha__date=timezone.localdate())
+        else:
+            # Filtrar por dueño hace que un pedido ajeno simplemente "no exista" (404)
+            pedidos = pedidos.filter(cliente=usuario)
+
+        estado = self.request.query_params.get('estado')
+        if estado:
+            pedidos = pedidos.filter(estado=estado.upper())
+        return pedidos
+
+    def create(self, request, *args, **kwargs):
+        if request.user.is_staff:
+            raise PermissionDenied('Solo los clientes pueden crear pedidos.')
+        entrada = CrearPedidoSerializer(data=request.data, context={'request': request})
+        entrada.is_valid(raise_exception=True)
+        pedido = entrada.save()
+        return Response(PedidoSerializer(pedido).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['post'])
+    def cancelar(self, request, pk=None):
+        """POST /api/pedidos/{id}/cancelar/ · solo el dueño y solo si está Pendiente; repone el stock."""
+        if request.user.is_staff:
+            raise PermissionDenied('Solo el cliente puede cancelar su pedido.')
+        with transaction.atomic():
+            pedido = Pedido.objects.select_for_update().get(pk=self.get_object().pk)
+            if pedido.estado != Pedido.PENDIENTE:
+                return Response(
+                    {'detail': 'Solo se puede cancelar un pedido en estado Pendiente.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            for detalle in pedido.detalles.all():
+                Producto.objects.filter(pk=detalle.producto_id).update(stock=F('stock') + detalle.cantidad)
+            pedido.estado = Pedido.CANCELADO
+            pedido.save(update_fields=['estado'])
+        return Response(PedidoSerializer(pedido).data)
+
+    @action(detail=True, methods=['post'])
+    def avanzar(self, request, pk=None):
+        """POST /api/pedidos/{id}/avanzar/ · solo el encargado; pasa al estado siguiente
+        (Pendiente → En preparación → Listo → Entregado), sin saltar ni retroceder."""
+        if not request.user.is_staff:
+            raise PermissionDenied('Solo el encargado puede cambiar el estado de un pedido.')
+        with transaction.atomic():
+            pedido = Pedido.objects.select_for_update().get(pk=self.get_object().pk)
+            siguiente = Pedido.SIGUIENTE_ESTADO.get(pedido.estado)
+            if siguiente is None:
+                return Response(
+                    {'detail': f'Un pedido {pedido.get_estado_display()} no puede avanzar de estado.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            pedido.estado = siguiente
+            pedido.save(update_fields=['estado'])
+        return Response(PedidoSerializer(pedido).data)
