@@ -23,6 +23,7 @@ dist/
 *.swp
 .vscode/
 .idea/
+.claude/
 .DS_Store
 
 # Enunciado de la evaluación

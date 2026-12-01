@@ -1,0 +1,158 @@
+:root {
+  --fondo: #faf6f1;
+  --superficie: #ffffff;
+  --texto: #2b2118;
+  --texto-suave: #6f6257;
+  --borde: #e4d9cd;
+  --primario: #7a4a26;
+  --primario-hover: #5f381b;
+  --exito: #2f7d4a;
+  --exito-fondo: #e6f4ea;
+  --error: #b3261e;
+  --error-fondo: #fce8e6;
+  --aviso-fondo: #fff4d6;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 12px;
+}
+
+/* ---------- Menú ---------- */
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 12px 16px;
+  background: var(--primario);
+  color: #fff;
+}
+.marca {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.menu nav {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.menu nav a {
+  color: #f3e6da;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.menu nav a.active,
+.menu nav a:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rol {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+/* ---------- Componentes ---------- */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 20px;
+}
+.login {
+  max-width: 380px;
+  margin: 40px auto;
+  display: grid;
+  gap: 14px;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--texto);
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primario);
+  color: #fff;
+}
+button:hover:not(:disabled) {
+  background: var(--primario-hover);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button.secundario {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: inherit;
+}
+button.peligro {
+  background: var(--error);
+}
+
+.alerta {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+.alerta.error {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.alerta.exito {
+  background: var(--exito-fondo);
+  color: var(--exito);
+}
+.estado {
+  color: var(--texto-suave);
+}
+.acceso-denegado {
+  border-color: var(--error);
+}
+.acceso-denegado h2 {
+  color: var(--error);
+}
