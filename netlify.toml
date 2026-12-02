@@ -1,0 +1,11 @@
+# Despliegue del front end en Netlify (la variable VITE_API_URL se define en el panel de Netlify)
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+# Al recargar cualquier ruta de React (/catalogo, /encargado/pedidos...) se entrega index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

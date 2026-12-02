@@ -1,0 +1,2 @@
+# Los scripts de shell deben tener saltos de línea LF para ejecutarse en Linux (Render)
+*.sh text eol=lf

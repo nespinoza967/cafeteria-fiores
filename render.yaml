@@ -1,0 +1,26 @@
+# Blueprint de Render: crea la API (servicio web gratuito) y su base PostgreSQL gratuita.
+# En Render: New → Blueprint → elegir este repositorio.
+services:
+  - type: web
+    name: cafeteria-fiores-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: bash build.sh
+    startCommand: gunicorn CafeteriaFiore.wsgi:application
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cafeteria-fiores-db
+          property: connectionString
+      # URL del front end publicado (ej. https://cafeteria-fiores.netlify.app); se completa en el panel
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+databases:
+  - name: cafeteria-fiores-db
+    plan: free

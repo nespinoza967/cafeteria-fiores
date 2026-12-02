@@ -1,0 +1,76 @@
+# Bitácora de uso de IA
+
+**Herramienta:** Claude (agente de código en Claude Code), usada en modo agente: lee los archivos del proyecto, propone y escribe código, ejecuta comandos y prueba la aplicación en el navegador.
+
+**Forma de trabajo:**
+- Se avanzó una funcionalidad a la vez.
+- Antes de cada commit se revisaron los cambios y se ejecutaron pruebas: peticiones a la API con el cliente de pruebas de Django y recorridos en el navegador con los usuarios de prueba.
+- Cada commit lleva la etiqueta `[IA]` o `[SIN IA]`. El commit inicial (creación del proyecto, `.gitignore` y `requirements.txt`) se hizo sin IA.
+
+## Registro por funcionalidad
+
+| # | Lo que se solicitó | Lo que se obtuvo | Decisión |
+|---|---|---|---|
+| 1 | Modelos según el diagrama de la Eva 3 y Django Admin | `Categoria`, `Producto`, `Pedido` y `DetallePedido`, con las restricciones únicas, `on_delete=PROTECT` para impedir eliminaciones, validadores (CAF-000, precio y stock) y un admin con búsqueda, filtros y el detalle dentro del pedido | Aceptado. Se revisó que los tipos y relaciones coincidieran con el diagrama |
+| 2 | Datos de prueba cargables | Fixture con 5 categorías, 22 productos (2 sin stock y 2 no disponibles), un encargado y dos clientes con contraseñas cifradas | Aceptado. Se probó con `loaddata` |
+| 3 | Configurar DRF con prefijo `/api/` y paginación de 10 | Bloque `REST_FRAMEWORK` en settings y router bajo `/api/` | Aceptado. La vista navegable de DRF solo queda activa con `DEBUG=True` |
+| 4 | Autenticación JWT con login, refresh y `/api/me/` | SimpleJWT con un token de acceso de 30 minutos, `IsAuthenticated` por defecto y `/api/me/` con el rol | Aceptado. Se comprobó el 401 sin token, con un token falso y con credenciales incorrectas |
+| 5 | CRUD de categorías y productos con filtros, validaciones y 409 | ViewSets, permiso `EsEncargadoOSoloLectura` (403 al cliente), búsqueda y filtros por parámetros y un *mixin* que convierte `ProtectedError` en 409 | Aceptado **con correcciones** (errores 1 y 2) |
+| 6 | Pedidos con las reglas de la Eva 3 | Serializer de creación todo o nada (transacción y `select_for_update`), acciones `cancelar` y `avanzar`, y filtrado por dueño (404 para pedidos ajenos) | Aceptado **con corrección** (error 3) |
+| 7 | Proyecto React: login, renovación de token y rutas protegidas | Cliente HTTP que agrega el JWT y renueva el token ante un 401, `AuthContext`, `RutaProtegida` por rol y menú | Aceptado |
+| 8 | Catálogo del cliente y carrito con contador | Catálogo con buscador, filtro, precios en CLP y agotados sin botón; carrito por usuario con el límite de 10 unidades y de stock | Aceptado **con correcciones** (errores 4 y 5) |
+| 9 | Confirmación del pedido e historial con cancelación | Formulario con hora de retiro y observación que muestra los errores de la API bajo cada campo; historial con cancelación | Aceptado. Se probó el éxito simulando las 10:00 (ver el error 6) |
+| 10 | Gestión de productos del encargado | Listado con filtros, formulario de crear y editar con los errores de la API por campo, y eliminación con un cuadro de confirmación (incluido el 409) | Aceptado. El formulario usa `noValidate` para que los errores mostrados vengan de la API |
+| 11 | Pedidos del día del encargado | Pestañas por estado, botón "Pasar a …" según el `siguiente_estado` que entrega la API y actualización cada 30 s | Aceptado |
+| 12 | Preparar el despliegue | `render.yaml`, `build.sh`, WhiteNoise, gunicorn, PostgreSQL, `netlify.toml` y `_redirects` | Aceptado. Se probó con `DEBUG=False` |
+| 13 | Seguridad contra inyección SQL y de comandos | Explicación: el ORM parametriza las consultas y no se usa SQL a mano, `os.system` ni `eval`; se agregó una prueba con `' OR 1=1 --` en el buscador | Aceptado. La prueba devolvió 0 resultados y la tabla quedó intacta |
+
+## Errores de la IA detectados y cómo se resolvieron
+
+### Error 1: los mensajes de validación no eran los definidos
+La IA puso los mensajes en los validadores del modelo (`MinValueValidator(100, 'El precio mínimo es $100.')`), pero la API respondía con el texto genérico de DRF: *"Asegúrese de que este valor es mayor o igual a 100."*
+
+- **Causa:** DRF convierte esos validadores en `min_value`/`max_value` del campo del serializer, con su propio mensaje.
+- **Cómo se detectó:** al probar un POST con precio 50 y stock -1.
+- **Solución:** se definieron los mensajes en `extra_kwargs` → `error_messages` del `ProductoSerializer`.
+
+### Error 2: un validador que nunca se ejecutaba
+La IA agregó `validate_codigo()` para pasar el código a mayúsculas, de modo que `caf-001` se aceptara.
+
+- **Causa:** en DRF los validadores del campo (la expresión regular `^CAF-\d{3}$`) se ejecutan **antes** que `validate_<campo>`, así que `caf-001` se rechazaba igual.
+- **Solución:** se **descartó** el método para no dejar código engañoso. El código debe escribirse en mayúsculas.
+
+### Error 3: código sin sentido en la acción `cancelar`
+Al generar el `PedidoViewSet`, la IA dejó una línea inválida: `pedido = self.get_queryset().select_for_update(...).get_or_404 if False else None`. Además, el pedido se obtenía dos veces.
+
+- **Cómo se detectó:** revisando el código generado antes de probarlo.
+- **Solución:** se eliminó la línea y se dejó una sola consulta, `Pedido.objects.select_for_update().get(pk=self.get_object().pk)`. `get_object()` mantiene el 404 para pedidos ajenos y `select_for_update` bloquea la fila mientras se repone el stock.
+
+### Error 4: después del login se redirigía a una página de otro rol
+Al iniciar sesión como `cliente1` aparecía "Acceso denegado".
+
+- **Causa:** el login volvía a la última ruta guardada en el historial del navegador (`/encargado/pedidos`, que había visitado el encargado).
+- **Cómo se detectó:** al probar en el navegador.
+- **Solución:** en `Login.jsx` solo se vuelve a la ruta pedida si corresponde al rol del usuario que entra; si no, va a `/`.
+
+### Error 5: el carrito podía borrarse al cambiar de usuario
+La primera versión de `CarritoContext` tenía dos `useEffect`: uno leía el carrito del usuario y el otro lo guardaba.
+
+- **Causa:** al cambiar la clave del usuario, ambos se ejecutaban en el mismo render. El de guardar escribía el carrito anterior (vacío) sobre el carrito guardado del nuevo usuario antes de que se leyera.
+- **Solución:** el carrito de cada usuario se monta como un componente aparte (`key={clave}`) que lee su estado inicial de `localStorage`, con un único efecto que guarda.
+
+### Error 6: pruebas que dependían de la hora real
+Las pruebas de creación de pedidos fallaban cuando se ejecutaban de noche, porque la regla de 08:00 a 18:00 rechaza cualquier hora.
+
+- **Solución:** en las pruebas se simula la hora actual con `unittest.mock.patch` sobre `timezone.localtime`, en lugar de relajar la regla de la API.
+
+### Error 7: un script de prueba que no se ejecutaba
+Un script de pruebas enviado a `manage.py shell` por la tubería de PowerShell fallaba con `SyntaxError: invalid non-printable character U+FEFF`.
+
+- **Causa:** PowerShell agrega una marca BOM al inicio del texto.
+- **Solución:** ejecutar el archivo con `exec(open(..., encoding='utf-8').read())`.
+
+## Limitaciones conocidas que se decidió no cambiar
+
+- **El mensaje de código repetido** sale con el texto por defecto de Django (*"Ya existe producto con este codigo."*). Cambiarlo requiere modificar el modelo y crear una migración nueva, así que se dejó así.
+- **La búsqueda no ignora tildes:** "sand" no encuentra "Sándwich". Es el comportamiento normal de `icontains` en SQLite y PostgreSQL.

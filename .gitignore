@@ -10,6 +10,9 @@ env/
 # Base de datos local (los datos de prueba van en un fixture)
 db.sqlite3
 
+# Archivos estáticos generados por collectstatic
+staticfiles/
+
 # Variables de entorno (solo se sube .env.example)
 .env
 .env.*
