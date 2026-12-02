@@ -24,6 +24,48 @@
 | 11 | Pedidos del día del encargado | Pestañas por estado, botón "Pasar a …" según el `siguiente_estado` que entrega la API y actualización cada 30 s | Aceptado |
 | 12 | Preparar el despliegue | `render.yaml`, `build.sh`, WhiteNoise, gunicorn, PostgreSQL, `netlify.toml` y `_redirects` | Aceptado. Se probó con `DEBUG=False` |
 | 13 | Seguridad contra inyección SQL y de comandos | Explicación: el ORM parametriza las consultas y no se usa SQL a mano, `os.system` ni `eval`; se agregó una prueba con `' OR 1=1 --` en el buscador | Aceptado. La prueba devolvió 0 resultados y la tabla quedó intacta |
+| 14 | Publicar la API en Render y el front end en Netlify | La IA configuró el Blueprint de Render y el sitio de Netlify (con `VITE_API_URL`), cambió `CORS_ALLOWED_ORIGINS` a la URL de Netlify y probó la página publicada de punta a punta | Aceptado **con corrección**: Netlify creó el sitio como *privado* y respondía 401 a los visitantes; se cambió la visibilidad a pública |
+| 15 | Revisión exhaustiva de seguridad: inyección SQL, intentos de contraseña y datos expuestos en el front end | Revisión del código y del sitio publicado, y un límite de intentos en el login (ver la sección siguiente) | Aceptado. Nació de una revisión propia: la URL de la API se encontraba en segundos en el front end |
+| 16 | Rediseño visual del front end | Verde claro sobre fondo pastel, portada en el login y el catálogo, tarjetas de producto, carrito con resumen, barra de avance de los pedidos y vista para celular | Aceptado **con correcciones**: un pedido Entregado no marcaba el último paso, y en celular el menú y las tarjetas se veían apretados |
+
+## Revisión exhaustiva de seguridad
+
+Al revisar la aplicación publicada se notó que la URL de la API y sus rutas (`/api/auth/login/`, `/api/pedidos/`…) se encontraban en segundos con las herramientas del navegador (F12 → Red). Se pidió a la IA una revisión completa de seguridad.
+
+**Conclusión:** que la URL de la API sea visible es inevitable en cualquier aplicación React, porque el navegador necesita saber a dónde pedir los datos. Lo que no debe estar en el front end son los secretos, y la seguridad tiene que estar en el back end.
+
+### 1. Inyección SQL
+- Se buscaron en todo el código (42 archivos de back end y front end) usos de SQL escrito a mano: `.raw()`, `cursor()`, `.extra()` y `RawSQL`. **0 coincidencias:** todas las consultas pasan por el ORM de Django, que envía los datos del usuario como parámetros separados y nunca los pega dentro del SQL.
+- **Prueba:** se buscó `' OR 1=1 --` en el catálogo. Respondió 0 resultados, porque se buscó como texto literal, y la tabla de productos siguió intacta (22 productos).
+- Los filtros numéricos (`?categoria=`) se validan con `isdigit()` antes de usarse.
+
+### 2. Inyección de comandos y de código
+- Se buscaron `os.system`, `subprocess`, `eval(` y `exec(`. **0 coincidencias:** el back end nunca ejecuta comandos del sistema con datos del usuario.
+- En React se buscaron `dangerouslySetInnerHTML` e `innerHTML`. **0 coincidencias:** React escapa todo el texto que muestra, lo que evita inyectar scripts (XSS).
+
+### 3. Intentos de contraseña (fuerza bruta)
+- **Problema:** como la URL del login es pública, alguien podría intentar adivinar contraseñas probando miles de veces.
+- **Solución:** `LoginView` con `throttle_scope = 'login'` y `ScopedRateThrottle` de DRF, que permite **10 intentos por minuto**. Desde el intento 11 la API responde **429** (*"Solicitud fue regulada…"*) y React muestra *"Demasiados intentos. Espera un minuto y vuelve a intentarlo."* El límite se puede ajustar con la variable de entorno `LIMITE_LOGIN`.
+- Además se limita cada usuario autenticado a 300 peticiones por minuto (`UserRateThrottle`).
+- **Prueba:** 12 intentos fallidos seguidos dieron 10 respuestas 401 y luego 2 respuestas 429. Después de esperar, el login correcto volvió a responder 200.
+- Las contraseñas se guardan cifradas (PBKDF2 de Django), también en los datos de prueba.
+
+### 4. Datos expuestos en el front end
+- Se revisó el código publicado (`dist/assets/*.js`): **no contiene** `SECRET_KEY`, `DATABASE_URL`, contraseñas de la base de datos ni las contraseñas de los usuarios de prueba.
+- Lo único visible es `VITE_API_URL`, que es pública por diseño.
+- `SECRET_KEY` la genera Render y `DATABASE_URL` la conecta Render; ninguna está en el repositorio (`.env` está en `.gitignore`).
+
+### 5. Lo que protege la API aunque se conozca su URL
+| Intento | Respuesta |
+|---|---|
+| Usar la API sin token o con un token falso o vencido | 401 |
+| Un cliente que crea, edita o elimina productos o categorías | 403 |
+| Un cliente que ve o cancela el pedido de otra persona | 404 (para la API, ese pedido "no existe") |
+| Un cliente que avanza el estado de un pedido | 403 |
+| Datos inválidos (precio, stock, código, hora, más de 10 unidades) | 400, validado en el back end aunque se salte React |
+| Más de 10 intentos de login por minuto | 429 |
+
+En producción, además, `DEBUG=False` (sin páginas de error con detalles internos), HTTPS forzado, cookies seguras y CORS que solo acepta `https://cafeteria-fiores.netlify.app`.
 
 ## Errores de la IA detectados y cómo se resolvieron
 

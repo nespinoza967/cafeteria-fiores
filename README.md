@@ -80,6 +80,7 @@ Los valores reales no se suben al repositorio: `.env` está en `.gitignore`.
 | `CORS_ALLOWED_ORIGINS` | Orígenes del front end que pueden usar la API | `http://localhost:5173` |
 | `DATABASE_URL` | Base de datos; si no se define, usa SQLite | `postgres://usuario:clave@host:5432/base` |
 | `CSRF_TRUSTED_ORIGINS` | *(opcional)* Orígenes de confianza para el admin | `https://mi-api.onrender.com` |
+| `LIMITE_LOGIN` | *(opcional)* Intentos de login permitidos por IP; por defecto `10/min` | `10/min` |
 
 En Render, el dominio público (`RENDER_EXTERNAL_HOSTNAME`) se agrega solo a `ALLOWED_HOSTS` y a `CSRF_TRUSTED_ORIGINS`.
 
@@ -97,7 +98,7 @@ Todos los endpoints están bajo `/api/` y responden en JSON. Todos, salvo login 
 
 | Método | Endpoint | Descripción | Acceso |
 |---|---|---|---|
-| POST | `/api/auth/login/` | `{username, password}` → `{access, refresh}`. El token de acceso dura 30 minutos | Público |
+| POST | `/api/auth/login/` | `{username, password}` → `{access, refresh}`. El token de acceso dura 30 minutos. Máximo 10 intentos por minuto (después responde **429**) | Público |
 | POST | `/api/auth/refresh/` | `{refresh}` → `{access}` nuevo | Público (requiere el token de refresco) |
 | GET | `/api/me/` | Usuario conectado y su `rol` (`cliente` o `encargado`) | Autenticado |
 
