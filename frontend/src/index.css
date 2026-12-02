@@ -1239,3 +1239,97 @@ label.check {
     padding: 16px;
   }
 }
+
+/* ---------------------------------------------------------
+   Registro: requisitos de la contraseña
+   gris = aún no escribe · verde = cumple · rojo = falta
+   --------------------------------------------------------- */
+.requisitos {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 14px;
+  list-style: none;
+  border-radius: var(--radio-sm);
+  background: var(--superficie-suave);
+  border: 1px solid var(--borde);
+  font-size: 0.86rem;
+}
+.requisitos li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.15s;
+}
+.marca-requisito {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.requisitos li.pendiente {
+  color: var(--texto-tenue);
+}
+.requisitos li.pendiente .marca-requisito {
+  background: #eef1ef;
+  color: var(--texto-tenue);
+}
+.requisitos li.ok {
+  color: var(--exito);
+  font-weight: 500;
+}
+.requisitos li.ok .marca-requisito {
+  background: var(--verde-400);
+  color: #fff;
+}
+.requisitos li.falta {
+  color: var(--error);
+}
+.requisitos li.falta .marca-requisito {
+  background: var(--error-fondo);
+  color: var(--error);
+}
+.campo-contrasena {
+  position: relative;
+}
+.campo-contrasena input {
+  width: 100%;
+  padding-right: 46px;
+}
+.ver-contrasena {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  font-size: 1rem;
+}
+.ver-contrasena:hover:not(:disabled) {
+  background: var(--verde-50);
+  box-shadow: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+label input,
+label select,
+label textarea {
+  width: 100%;
+  min-width: 0;
+}
+.fila-campos > label {
+  min-width: 0;
+}

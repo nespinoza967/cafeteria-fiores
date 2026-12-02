@@ -12,6 +12,7 @@ router.register('pedidos', views.PedidoViewSet, basename='pedido')
 
 urlpatterns = [
     path('auth/login/', views.LoginView.as_view(), name='login'),
+    path('auth/registro/', views.RegistroView.as_view(), name='registro'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='refresh'),
     path('me/', views.me, name='me'),
     *router.urls,

@@ -41,11 +41,20 @@ export function AuthProvider({ children }) {
     return yo
   }
 
+  // Crea la cuenta (siempre como cliente) y deja la sesión iniciada con los tokens que entrega la API
+  async function registrar(datos) {
+    const respuesta = await api('/auth/registro/', { method: 'POST', body: datos, autenticar: false })
+    tokens.guardar(respuesta)
+    setUsuario(respuesta.usuario)
+    return respuesta.usuario
+  }
+
   const valor = {
     usuario,
     cargando,
     esEncargado: usuario?.rol === 'encargado',
     iniciarSesion,
+    registrar,
     cerrarSesion,
   }
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>

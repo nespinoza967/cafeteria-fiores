@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 
 export default function Login() {
@@ -58,14 +58,16 @@ export default function Login() {
 
       <form className="login" onSubmit={enviar}>
         <h2>Iniciar sesión</h2>
-        <p className="subtitulo">Ingresa con tu usuario de la cafetería.</p>
+        <p className="subtitulo">
+          ¿No tienes cuenta? <Link to="/registro">Créala aquí</Link>
+        </p>
         <label>
-          Usuario
+          Usuario o correo
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
-            placeholder="tu usuario"
+            placeholder="tucorreo@ejemplo.com"
             required
           />
         </label>

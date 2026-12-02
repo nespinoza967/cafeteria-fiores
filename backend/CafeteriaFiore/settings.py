@@ -112,18 +112,23 @@ DATABASES = {
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
+    # 8 caracteres, 1 mayúscula, 1 número y 1 carácter especial (fiorecore/validators.py)
+    {
+        'NAME': 'fiorecore.validators.ContrasenaSeguraValidator',
+    },
+    # Que no se parezca al nombre o al correo, y que no sea una contraseña conocida
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
     },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+]
+
+# Las contraseñas nunca se guardan en texto plano: Django guarda un hash
+# PBKDF2-SHA256 con sal aleatoria (formato "pbkdf2_sha256$<iteraciones>$<sal>$<hash>").
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
 ]
 
 
@@ -190,6 +195,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'login': os.getenv('LIMITE_LOGIN', '10/min'),
+        'registro': os.getenv('LIMITE_REGISTRO', '5/min'),
         'user': '300/min',
     },
 }

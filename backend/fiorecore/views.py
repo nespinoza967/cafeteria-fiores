@@ -4,7 +4,9 @@ from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import Categoria, Pedido, Producto
@@ -12,18 +14,36 @@ from .permissions import EsEncargadoOSoloLectura
 from .serializers import (
     CategoriaSerializer,
     CrearPedidoSerializer,
+    LoginSerializer,
     PedidoSerializer,
     ProductoSerializer,
+    RegistroSerializer,
     UsuarioSerializer,
 )
 
 
 class LoginView(TokenObtainPairView):
-    """POST /api/auth/login/ · entrega los tokens JWT.
+    """POST /api/auth/login/ · entrega los tokens JWT. Acepta usuario o correo.
     Limita los intentos por IP (ver DEFAULT_THROTTLE_RATES['login']) para frenar
     a quien intente adivinar contraseñas probando muchas veces: responde 429."""
 
+    serializer_class = LoginSerializer
     throttle_scope = 'login'
+
+
+class RegistroView(APIView):
+    """POST /api/auth/registro/ · crea una cuenta de cliente y la deja con sesión iniciada.
+    Público (sin token) y con límite de intentos para evitar la creación masiva de cuentas."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []  # un token viejo o inválido en la cabecera no debe dar 401 aquí
+    throttle_scope = 'registro'
+
+    def post(self, request):
+        serializer = RegistroSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 @api_view(['GET'])

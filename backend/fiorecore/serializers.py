@@ -1,9 +1,13 @@
 from datetime import datetime, time, timedelta
 
+from django.contrib.auth import password_validation
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import Categoria, DetallePedido, Pedido, Producto
 
@@ -19,6 +23,78 @@ class UsuarioSerializer(serializers.ModelSerializer):
 
     def get_rol(self, usuario):
         return 'encargado' if usuario.is_staff else 'cliente'
+
+
+# ---------------------------------------------------------------- Cuentas
+
+class LoginSerializer(TokenObtainPairSerializer):
+    """Permite iniciar sesión con el usuario o con el correo.
+    Si lo escrito tiene '@', se busca el usuario dueño de ese correo."""
+
+    def validate(self, attrs):
+        identificador = attrs.get(self.username_field, '').strip()
+        if '@' in identificador:
+            usuario = User.objects.filter(email__iexact=identificador).first()
+            if usuario:
+                identificador = usuario.username
+        attrs[self.username_field] = identificador
+        return super().validate(attrs)
+
+
+class RegistroSerializer(serializers.Serializer):
+    """Crea una cuenta de cliente. El correo pasa a ser también el nombre de usuario.
+
+    La contraseña se valida con AUTH_PASSWORD_VALIDATORS (8 caracteres, mayúscula,
+    número, carácter especial, no parecida a los datos ni común) y se guarda
+    cifrada con set_password(): en la base solo queda el hash, nunca el texto."""
+
+    first_name = serializers.CharField(max_length=150, error_messages={'blank': 'Ingresa tu nombre.'})
+    last_name = serializers.CharField(max_length=150, error_messages={'blank': 'Ingresa tu apellido.'})
+    email = serializers.EmailField(
+        max_length=150,
+        error_messages={'invalid': 'Ingresa un correo válido.', 'blank': 'Ingresa tu correo.'},
+    )
+    password = serializers.CharField(write_only=True, trim_whitespace=False, error_messages={'blank': 'Ingresa una contraseña.'})
+    password2 = serializers.CharField(write_only=True, trim_whitespace=False, error_messages={'blank': 'Repite la contraseña.'})
+
+    def validate_email(self, email):
+        email = email.strip().lower()
+        if User.objects.filter(email__iexact=email).exists() or User.objects.filter(username__iexact=email).exists():
+            raise serializers.ValidationError('Ya existe una cuenta con este correo.')
+        return email
+
+    def validate(self, datos):
+        if datos['password'] != datos['password2']:
+            raise serializers.ValidationError({'password2': 'Las contraseñas no coinciden.'})
+        # Usuario temporal (sin guardar) para comparar la contraseña con su nombre y correo
+        candidato = User(
+            username=datos['email'], email=datos['email'],
+            first_name=datos['first_name'], last_name=datos['last_name'],
+        )
+        try:
+            password_validation.validate_password(datos['password'], user=candidato)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({'password': list(error.messages)})
+        return datos
+
+    def create(self, datos):
+        # create_user llama a set_password: guarda el hash PBKDF2, no la contraseña.
+        # is_staff queda en False: desde el registro solo se crean clientes.
+        return User.objects.create_user(
+            username=datos['email'],
+            email=datos['email'],
+            password=datos['password'],
+            first_name=datos['first_name'].strip(),
+            last_name=datos['last_name'].strip(),
+        )
+
+    def to_representation(self, usuario):
+        tokens = RefreshToken.for_user(usuario)
+        return {
+            'usuario': UsuarioSerializer(usuario).data,
+            'access': str(tokens.access_token),
+            'refresh': str(tokens),
+        }
 
 
 class CategoriaSerializer(serializers.ModelSerializer):

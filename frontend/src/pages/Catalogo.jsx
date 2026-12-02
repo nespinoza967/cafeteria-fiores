@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { api } from '../api/cliente'
+import { useAuth } from '../auth/AuthContext'
 import { listarTodo, query } from '../api/catalogo'
 import { useCarrito } from '../carrito/CarritoContext'
 import Esqueleto from '../components/Esqueleto'
@@ -17,7 +19,14 @@ export default function Catalogo() {
   const [datos, setDatos] = useState({ count: 0, results: [] })
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
-  const [aviso, setAviso] = useState(null) // { tipo: 'exito' | 'error', texto }
+  const ubicacion = useLocation()
+  const { usuario } = useAuth()
+  // Recién registrado: mensaje de bienvenida
+  const [aviso, setAviso] = useState(
+    ubicacion.state?.bienvenida
+      ? { tipo: 'exito', texto: `¡Bienvenido/a, ${usuario?.first_name || ''}! Tu cuenta quedó creada.` }
+      : null,
+  ) // { tipo: 'exito' | 'error', texto }
 
   useEffect(() => {
     listarTodo('/categorias/')
