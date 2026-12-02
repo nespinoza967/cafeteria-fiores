@@ -9,6 +9,7 @@ import FormProducto from './pages/FormProducto'
 import GestionProductos from './pages/GestionProductos'
 import Login from './pages/Login'
 import MisPedidos from './pages/MisPedidos'
+import PedidosDia from './pages/PedidosDia'
 import Pendiente from './pages/Pendiente'
 
 // "/" lleva a la pantalla principal de cada rol
@@ -44,7 +45,7 @@ export default function App() {
               <Route path="/encargado/productos" element={<GestionProductos />} />
               <Route path="/encargado/productos/nuevo" element={<FormProducto />} />
               <Route path="/encargado/productos/:id/editar" element={<FormProducto />} />
-              <Route path="/encargado/pedidos" element={<Pendiente titulo="Pedidos del día" />} />
+              <Route path="/encargado/pedidos" element={<PedidosDia />} />
             </Route>
 
             <Route path="*" element={<Pendiente titulo="Página no encontrada" />} />

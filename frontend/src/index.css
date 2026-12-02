@@ -390,3 +390,18 @@ label.check {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Pedidos del día ---------- */
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.pestanas button.secundario {
+  color: var(--primario);
+}
+.alerta.aviso {
+  background: var(--aviso-fondo);
+  color: #6b4700;
+}
