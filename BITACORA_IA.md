@@ -27,6 +27,41 @@
 | 14 | Publicar la API en Render y el front end en Netlify | La IA configuró el Blueprint de Render y el sitio de Netlify (con `VITE_API_URL`), cambió `CORS_ALLOWED_ORIGINS` a la URL de Netlify y probó la página publicada de punta a punta | Aceptado **con corrección**: Netlify creó el sitio como *privado* y respondía 401 a los visitantes; se cambió la visibilidad a pública |
 | 15 | Revisión exhaustiva de seguridad: inyección SQL, intentos de contraseña y datos expuestos en el front end | Revisión del código y del sitio publicado, y un límite de intentos en el login (ver la sección siguiente) | Aceptado. Nació de una revisión propia: la URL de la API se encontraba en segundos en el front end |
 | 16 | Rediseño visual del front end | Verde claro sobre fondo pastel, portada en el login y el catálogo, tarjetas de producto, carrito con resumen, barra de avance de los pedidos y vista para celular | Aceptado **con correcciones**: un pedido Entregado no marcaba el último paso, y en celular el menú y las tarjetas se veían apretados |
+| 17 | Crear cuenta con correo *(fuera de lo que pide la evaluación)*: contraseña de 8 caracteres con 1 mayúscula, 1 número y 1 carácter especial; requisitos en gris que pasen a verde o rojo al escribir; claves cifradas en la base | Endpoint `/api/auth/registro/`, validador `ContrasenaSeguraValidator`, login con usuario o correo y la pantalla `/registro` con la lista de requisitos en vivo (ver la sección siguiente) | Aceptado **con corrección** (error 8). Sin verificación del correo, porque requiere un servicio externo de envío |
+
+## Creación de cuentas
+
+**Qué se pidió:** que cualquier persona pueda crear su cuenta con su correo, de forma sencilla, con una contraseña segura que se guarde cifrada.
+
+**Decisiones:**
+- **El correo es también el nombre de usuario.** El login acepta usuario o correo (`LoginSerializer`), así que los usuarios de prueba (`cliente1`, `encargado`) siguen funcionando igual.
+- **Desde el registro solo se crean clientes.** El rol lo decide la API (`create_user` deja `is_staff=False`). Si alguien envía `is_staff: true` en la petición, se ignora.
+- **No se verifica el correo con un enlace**, porque requiere un servicio externo de envío (SendGrid, Resend…). Queda como mejora futura.
+
+**Reglas en la API** (las de React solo guían a la persona; la que decide es la API):
+- **Contraseña:** `ContrasenaSeguraValidator` en `fiorecore/validators.py`, registrado en `AUTH_PASSWORD_VALIDATORS`, exige mínimo 8 caracteres, 1 mayúscula, 1 número y 1 carácter especial. Además se mantienen dos validadores de Django: que no se parezca al nombre o al correo, y que no sea una contraseña común. Por estar en `AUTH_PASSWORD_VALIDATORS`, la regla también aplica al cambiar contraseñas desde Django Admin.
+- **Correo:** formato válido y único, sin distinguir mayúsculas.
+- **Las dos contraseñas deben coincidir.**
+- **Límite de 5 registros por minuto por IP** (429), para evitar la creación masiva de cuentas falsas.
+- **El registro no exige token.** `authentication_classes = []` evita que un token viejo guardado en el navegador provoque un 401.
+
+**Cifrado de las claves:** `create_user()` llama a `set_password()`, que guarda solo un hash **PBKDF2-SHA256 con 1.000.000 de iteraciones y una sal aleatoria**. Se comprobó en la base de datos que lo guardado tiene la forma `pbkdf2_sha256$1000000$<sal>$<hash>`, que el texto de la contraseña no aparece y que `check_password()` la reconoce. Por la sal, dos personas con la misma contraseña quedan con hashes distintos.
+
+**Pantalla `/registro`:** bajo la contraseña hay una lista de requisitos (`RequisitosContrasena.jsx`). Cada requisito está en **gris** mientras el campo está vacío; al empezar a escribir, se pone en **verde ✓** si se cumple y en **rojo ✕** si falta. El botón "Crear cuenta" se activa cuando todo está en verde. Los errores que devuelve la API aparecen bajo cada campo, y al crear la cuenta se inicia sesión de inmediato.
+
+**Pruebas realizadas:**
+
+| Caso | Resultado |
+|---|---|
+| Contraseña `abc` | 400 con los 4 requisitos que faltan y *"Esta contraseña es demasiado común."* |
+| `Cafeteria2026` (sin carácter especial) | 400: *"…al menos un carácter especial…"* |
+| `Anaperez1!` con el correo `anaperez@gmail.com` | 400: demasiado similar al nombre de usuario |
+| Contraseñas distintas / correo `ana@` | 400 en `password2` / en `email` |
+| Correo ya registrado (`CLIENTE1@fiores.cl`) | 400: *"Ya existe una cuenta con este correo."* |
+| Registro válido enviando además `is_staff: true` | 201 con los tokens; la cuenta quedó como **cliente** |
+| Login con el correo escrito con otras mayúsculas | 200 |
+| 7 registros seguidos | 5 respuestas 201 y luego 2 respuestas 429 |
+| En el navegador: escribir `cafe2` | Rojo: 8 caracteres, mayúscula y especial; verde: número; gris: "coinciden" (aún vacío) |
 
 ## Revisión exhaustiva de seguridad
 
@@ -112,7 +147,16 @@ Un script de pruebas enviado a `manage.py shell` por la tubería de PowerShell f
 - **Causa:** PowerShell agrega una marca BOM al inicio del texto.
 - **Solución:** ejecutar el archivo con `exec(open(..., encoding='utf-8').read())`.
 
+### Error 8: la página quedó en blanco al volver arriba al cambiar de página
+Para que cada pantalla se abra desde arriba, la IA agregó en `App.jsx` el efecto `useEffect(() => window.scrollTo(0, 0), [pathname])`. Al navegar, la aplicación quedó en blanco y la consola mostraba *"Uncaught TypeError: destroy is not a function"*.
+
+- **Causa:** una función flecha sin llaves devuelve el resultado de `scrollTo`, y en Chromium reciente `scrollTo` devuelve una **promesa**. React trata lo que devuelve un efecto como su función de limpieza, y al intentar ejecutar la promesa como función, falla.
+- **Cómo se detectó:** al probar el registro en el navegador, el menú desapareció y se revisó la consola.
+- **Solución:** escribir el efecto con llaves para que no devuelva nada: `useEffect(() => { window.scrollTo(0, 0) }, [pathname])`. Se volvió a probar y la consola quedó sin errores.
+
 ## Limitaciones conocidas que se decidió no cambiar
 
 - **El mensaje de código repetido** sale con el texto por defecto de Django (*"Ya existe producto con este codigo."*). Cambiarlo requiere modificar el modelo y crear una migración nueva, así que se dejó así.
 - **La búsqueda no ignora tildes:** "sand" no encuentra "Sándwich". Es el comportamiento normal de `icontains` en SQLite y PostgreSQL.
+- **El registro no verifica el correo:** cualquiera puede registrarse con un correo que no es suyo. Para evitarlo habría que enviar un enlace de confirmación con un servicio de correo externo.
+- **El límite de intentos (login y registro) se guarda en la memoria del servidor.** Si Render reinicia el servicio, el contador vuelve a cero. Para un sistema real convendría guardarlo en Redis o en la base de datos.
