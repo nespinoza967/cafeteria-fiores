@@ -5,6 +5,8 @@ import { CarritoProvider } from './carrito/CarritoContext'
 import Menu from './components/Menu'
 import Carrito from './pages/Carrito'
 import Catalogo from './pages/Catalogo'
+import FormProducto from './pages/FormProducto'
+import GestionProductos from './pages/GestionProductos'
 import Login from './pages/Login'
 import MisPedidos from './pages/MisPedidos'
 import Pendiente from './pages/Pendiente'
@@ -39,7 +41,9 @@ export default function App() {
 
             {/* Solo encargado */}
             <Route element={<RutaProtegida rol="encargado" />}>
-              <Route path="/encargado/productos" element={<Pendiente titulo="Gestión de productos" />} />
+              <Route path="/encargado/productos" element={<GestionProductos />} />
+              <Route path="/encargado/productos/nuevo" element={<FormProducto />} />
+              <Route path="/encargado/productos/:id/editar" element={<FormProducto />} />
               <Route path="/encargado/pedidos" element={<Pendiente titulo="Pedidos del día" />} />
             </Route>
 
