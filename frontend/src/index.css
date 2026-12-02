@@ -253,3 +253,73 @@ button.peligro {
     display: none;
   }
 }
+
+/* ---------- Pedidos ---------- */
+.confirmar {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borde);
+  max-width: 480px;
+}
+.confirmar h2 {
+  margin: 0;
+}
+.alerta ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.errores-campo {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--error);
+  font-size: 0.85rem;
+}
+.lista-pedidos {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+}
+.pedido h3 {
+  margin: 0;
+}
+.detalle {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+.detalle li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--borde);
+}
+.etiqueta {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.estado-pendiente {
+  background: var(--aviso-fondo);
+  color: #8a5a00;
+}
+.estado-en_preparacion {
+  background: #e3eefc;
+  color: #1d4f91;
+}
+.estado-listo {
+  background: var(--exito-fondo);
+  color: var(--exito);
+}
+.estado-entregado {
+  background: #ece9e6;
+  color: var(--texto-suave);
+}
+.estado-cancelado {
+  background: var(--error-fondo);
+  color: var(--error);
+}

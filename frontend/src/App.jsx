@@ -6,6 +6,7 @@ import Menu from './components/Menu'
 import Carrito from './pages/Carrito'
 import Catalogo from './pages/Catalogo'
 import Login from './pages/Login'
+import MisPedidos from './pages/MisPedidos'
 import Pendiente from './pages/Pendiente'
 
 // "/" lleva a la pantalla principal de cada rol
@@ -33,7 +34,7 @@ export default function App() {
             <Route element={<RutaProtegida rol="cliente" />}>
               <Route path="/catalogo" element={<Catalogo />} />
               <Route path="/carrito" element={<Carrito />} />
-              <Route path="/mis-pedidos" element={<Pendiente titulo="Mis pedidos" />} />
+              <Route path="/mis-pedidos" element={<MisPedidos />} />
             </Route>
 
             {/* Solo encargado */}

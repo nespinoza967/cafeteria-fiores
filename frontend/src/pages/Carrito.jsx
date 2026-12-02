@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MAX_UNIDADES, useCarrito } from '../carrito/CarritoContext'
+import ConfirmarPedido from '../components/ConfirmarPedido'
 import { clp } from '../utils/formato'
 
 export default function Carrito() {
@@ -72,6 +73,7 @@ export default function Carrito() {
         </button>
         <Link to="/catalogo">Seguir comprando</Link>
       </div>
+      <ConfirmarPedido />
     </section>
   )
 }
