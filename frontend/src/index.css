@@ -156,3 +156,100 @@ button.peligro {
 .acceso-denegado h2 {
   color: var(--error);
 }
+
+/* ---------- Catálogo y carrito ---------- */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.filtros input {
+  flex: 1;
+  min-width: 200px;
+}
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+.producto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+}
+.producto h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.producto .acciones {
+  margin-top: auto;
+}
+.producto.agotado {
+  opacity: 0.6;
+}
+.precio {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+.etiqueta-agotado {
+  margin-top: auto;
+  align-self: flex-start;
+  background: var(--error-fondo);
+  color: var(--error);
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.contador {
+  display: inline-block;
+  min-width: 22px;
+  text-align: center;
+  background: #fff;
+  color: var(--primario);
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0 6px;
+  margin-left: 2px;
+}
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+.tabla th,
+.tabla td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--borde);
+}
+.cantidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cantidad button {
+  padding: 2px 10px;
+}
+@media (max-width: 600px) {
+  .tabla th:nth-child(2),
+  .tabla td:nth-child(2) {
+    display: none;
+  }
+}

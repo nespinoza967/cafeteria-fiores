@@ -18,8 +18,12 @@ export default function Login() {
     setError('')
     setEnviando(true)
     try {
-      await iniciarSesion(username, password)
-      navegar(ubicacion.state?.desde || '/', { replace: true })
+      const yo = await iniciarSesion(username, password)
+      // Vuelve a la página pedida solo si corresponde al rol del usuario que entró
+      const desde = ubicacion.state?.desde
+      const esDeEncargado = desde?.startsWith('/encargado')
+      const valida = desde && desde !== '/login' && esDeEncargado === (yo.rol === 'encargado')
+      navegar(valida ? desde : '/', { replace: true })
     } catch (err) {
       setError(err.status === 401 ? 'Usuario o contraseña incorrectos.' : err.message)
     } finally {

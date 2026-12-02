@@ -1,8 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { useCarrito } from '../carrito/CarritoContext'
 
 export default function Menu() {
   const { usuario, esEncargado, cerrarSesion } = useAuth()
+  const { unidades } = useCarrito()
   const navegar = useNavigate()
 
   function salir() {
@@ -24,6 +26,9 @@ export default function Menu() {
             ) : (
               <>
                 <NavLink to="/catalogo">Catálogo</NavLink>
+                <NavLink to="/carrito">
+                  Carrito <span className="contador">{unidades}</span>
+                </NavLink>
                 <NavLink to="/mis-pedidos">Mis pedidos</NavLink>
               </>
             )}

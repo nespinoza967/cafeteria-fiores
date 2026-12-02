@@ -1,7 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import RutaProtegida from './auth/RutaProtegida'
+import { CarritoProvider } from './carrito/CarritoContext'
 import Menu from './components/Menu'
+import Carrito from './pages/Carrito'
+import Catalogo from './pages/Catalogo'
 import Login from './pages/Login'
 import Pendiente from './pages/Pendiente'
 
@@ -14,6 +17,7 @@ function Inicio() {
 export default function App() {
   return (
     <AuthProvider>
+      <CarritoProvider>
       <BrowserRouter>
         <Menu />
         <main>
@@ -27,7 +31,8 @@ export default function App() {
 
             {/* Solo clientes */}
             <Route element={<RutaProtegida rol="cliente" />}>
-              <Route path="/catalogo" element={<Pendiente titulo="Catálogo" />} />
+              <Route path="/catalogo" element={<Catalogo />} />
+              <Route path="/carrito" element={<Carrito />} />
               <Route path="/mis-pedidos" element={<Pendiente titulo="Mis pedidos" />} />
             </Route>
 
@@ -41,6 +46,7 @@ export default function App() {
           </Routes>
         </main>
       </BrowserRouter>
+      </CarritoProvider>
     </AuthProvider>
   )
 }
