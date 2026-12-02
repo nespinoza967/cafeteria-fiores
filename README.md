@@ -12,9 +12,9 @@ Evaluación N°4 · Programación Back End (TI3041).
 
 | Parte | URL |
 |---|---|
-| Front end (Netlify) | `https://________.netlify.app` |
-| API (Render) | `https://________.onrender.com/api/` |
-| Django Admin | `https://________.onrender.com/admin/` |
+| Front end (Netlify) | https://cafeteria-fiores.netlify.app |
+| API (Render) | https://cafeteria-fiores-api.onrender.com/api/ |
+| Django Admin | https://cafeteria-fiores-api.onrender.com/admin/ |
 
 > La API está en el plan gratuito de Render: si estuvo inactiva, la primera petición puede tardar entre 30 y 50 segundos.
 
