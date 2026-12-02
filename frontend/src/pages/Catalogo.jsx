@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { api } from '../api/cliente'
 import { listarTodo, query } from '../api/catalogo'
 import { useCarrito } from '../carrito/CarritoContext'
+import Esqueleto from '../components/Esqueleto'
 import Paginacion from '../components/Paginacion'
+import { emojiCategoria, emojiProducto, tonoCategoria } from '../utils/emoji'
 import { clp } from '../utils/formato'
 
 export default function Catalogo() {
@@ -45,6 +47,11 @@ export default function Catalogo() {
     }
   }, [busquedaAplicada, categoria, pagina])
 
+  function elegirCategoria(id) {
+    setCategoria(id)
+    setPagina(1)
+  }
+
   function agregar(producto) {
     const problema = carrito.agregar(producto)
     setAviso(problema ? { tipo: 'error', texto: problema } : { tipo: 'exito', texto: `${producto.nombre} agregado al carrito.` })
@@ -52,56 +59,82 @@ export default function Catalogo() {
 
   return (
     <section>
-      <h1>Catálogo</h1>
+      <div className="portada">
+        <div>
+          <h1>¿Qué se te antoja hoy?</h1>
+          <p>Elige tus productos y retíralos listos a la hora que quieras.</p>
+        </div>
+        <span className="portada-emoji" aria-hidden="true">
+          🥐
+        </span>
+      </div>
+
       <div className="filtros">
-        <input
-          type="search"
-          placeholder="Buscar por nombre…"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-        />
-        <select
-          value={categoria}
-          onChange={(e) => {
-            setCategoria(e.target.value)
-            setPagina(1)
-          }}
-        >
-          <option value="">Todas las categorías</option>
-          {categorias.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nombre}
-            </option>
-          ))}
-        </select>
+        <div className="buscador">
+          <input
+            type="search"
+            placeholder="Buscar por nombre…"
+            aria-label="Buscar productos por nombre"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="chips" role="group" aria-label="Filtrar por categoría">
+        <button className={`chip ${categoria === '' ? 'activa' : ''}`} onClick={() => elegirCategoria('')}>
+          Todo
+        </button>
+        {categorias.map((c) => (
+          <button
+            key={c.id}
+            className={`chip ${String(categoria) === String(c.id) ? 'activa' : ''}`}
+            onClick={() => elegirCategoria(c.id)}
+          >
+            {emojiCategoria(c.nombre)} {c.nombre}
+          </button>
+        ))}
       </div>
 
       {aviso && <p className={`alerta ${aviso.tipo}`}>{aviso.texto}</p>}
       {error && <p className="alerta error">{error}</p>}
-      {cargando && <p className="estado">Cargando productos…</p>}
-      {!cargando && !error && datos.results.length === 0 && <p className="estado">No hay productos que coincidan.</p>}
+      {cargando && <Esqueleto cantidad={8} alto={230} />}
+      {!cargando && !error && datos.results.length === 0 && (
+        <div className="tarjeta vacio-estado">
+          <span className="grande">🔎</span>
+          No hay productos que coincidan con tu búsqueda.
+        </div>
+      )}
 
-      <div className="grilla">
-        {datos.results.map((p) => (
-          <article key={p.id} className={`tarjeta producto ${p.agotado ? 'agotado' : ''}`}>
-            <small className="estado">
-              {p.codigo} · {p.categoria_nombre}
-            </small>
-            <h3>{p.nombre}</h3>
-            <p className="precio">{clp(p.precio)}</p>
-            {p.agotado ? (
-              <span className="etiqueta-agotado">Agotado</span>
-            ) : (
-              <div className="acciones">
-                <small className="estado">Stock: {p.stock}</small>
-                <button onClick={() => agregar(p)}>
-                  Agregar{carrito.cantidadDe(p.id) ? ` (${carrito.cantidadDe(p.id)})` : ''}
-                </button>
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
+      {!cargando && (
+        <div className="grilla">
+          {datos.results.map((p) => {
+            const enCarrito = carrito.cantidadDe(p.id)
+            return (
+              <article key={p.id} className={`tarjeta producto ${p.agotado ? 'agotado' : ''}`}>
+                <div className="producto-imagen" style={{ background: tonoCategoria(p.categoria) }} aria-hidden="true">
+                  {emojiProducto(p)}
+                </div>
+                {p.agotado && <span className="etiqueta-agotado">Agotado</span>}
+                {enCarrito > 0 && <span className="en-carrito">{enCarrito} en el carrito</span>}
+                <div className="producto-cuerpo">
+                  <span className="producto-categoria">{p.categoria_nombre}</span>
+                  <h3>{p.nombre}</h3>
+                  <div className="acciones">
+                    <span className="precio">{clp(p.precio)}</span>
+                    {!p.agotado && <span className={`stock ${p.stock <= 5 ? 'bajo' : ''}`}>Quedan {p.stock}</span>}
+                  </div>
+                  {!p.agotado && (
+                    <div className="acciones">
+                      <button onClick={() => agregar(p)}>+ Agregar</button>
+                    </div>
+                  )}
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
 
       <Paginacion pagina={pagina} total={datos.count} onCambiar={setPagina} />
     </section>

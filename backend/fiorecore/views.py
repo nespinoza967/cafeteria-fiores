@@ -5,6 +5,7 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import Categoria, Pedido, Producto
 from .permissions import EsEncargadoOSoloLectura
@@ -15,6 +16,14 @@ from .serializers import (
     ProductoSerializer,
     UsuarioSerializer,
 )
+
+
+class LoginView(TokenObtainPairView):
+    """POST /api/auth/login/ · entrega los tokens JWT.
+    Limita los intentos por IP (ver DEFAULT_THROTTLE_RATES['login']) para frenar
+    a quien intente adivinar contraseñas probando muchas veces: responde 429."""
+
+    throttle_scope = 'login'
 
 
 @api_view(['GET'])

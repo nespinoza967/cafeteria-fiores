@@ -183,6 +183,15 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    # Límite de peticiones: el login tiene uno estricto contra ataques de fuerza bruta
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.ScopedRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'login': os.getenv('LIMITE_LOGIN', '10/min'),
+        'user': '300/min',
+    },
 }
 
 # SimpleJWT: el token de acceso dura 30 minutos y se renueva con el de refresco

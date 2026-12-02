@@ -52,7 +52,7 @@ export default function ConfirmarPedido() {
 
   return (
     <form className="confirmar" onSubmit={confirmar}>
-      <h2>Confirmar pedido</h2>
+      <h3>⏰ ¿Cuándo lo retiras?</h3>
       <label>
         Hora de retiro (08:00 a 18:00, al menos 20 minutos desde ahora)
         <input type="time" min="08:00" max="18:00" value={hora} onChange={(e) => setHora(e.target.value)} required />
@@ -71,12 +71,14 @@ export default function ConfirmarPedido() {
       </label>
       {erroresGenerales.length > 0 && (
         <div className="alerta error">
-          <strong>No se pudo crear el pedido:</strong>
-          <ul>
-            {erroresGenerales.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
+          <div>
+            <strong>No se pudo crear el pedido:</strong>
+            <ul>
+              {erroresGenerales.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
       <button disabled={enviando || items.length === 0}>

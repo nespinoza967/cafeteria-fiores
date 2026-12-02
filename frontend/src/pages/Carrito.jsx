@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MAX_UNIDADES, useCarrito } from '../carrito/CarritoContext'
 import ConfirmarPedido from '../components/ConfirmarPedido'
+import { emojiProducto, tonoCategoria } from '../utils/emoji'
 import { clp } from '../utils/formato'
 
 export default function Carrito() {
@@ -14,66 +15,89 @@ export default function Carrito() {
 
   if (items.length === 0) {
     return (
-      <section className="tarjeta">
-        <h1>Carrito</h1>
-        <p className="estado">Tu carrito está vacío.</p>
-        <Link to="/catalogo">Ir al catálogo</Link>
+      <section className="tarjeta vacio-estado">
+        <span className="grande" aria-hidden="true">
+          🛒
+        </span>
+        <h2>Tu carrito está vacío</h2>
+        <p>Agrega algo rico desde el catálogo.</p>
+        <Link to="/catalogo">Ir al catálogo →</Link>
       </section>
     )
   }
 
   return (
-    <section className="tarjeta">
-      <h1>Carrito</h1>
+    <section>
+      <div className="encabezado">
+        <div>
+          <h1>Tu carrito</h1>
+          <p>
+            {unidades} {unidades === 1 ? 'unidad' : 'unidades'} de un máximo de {MAX_UNIDADES}
+          </p>
+        </div>
+        <button className="secundario chico" onClick={vaciar}>
+          🗑️ Vaciar carrito
+        </button>
+      </div>
+
       {aviso && <p className="alerta error">{aviso}</p>}
-      <table className="tabla">
-        <thead>
-          <tr>
-            <th>Producto</th>
-            <th>Precio</th>
-            <th>Cantidad</th>
-            <th>Subtotal</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+
+      <div className="carrito-layout">
+        <div className="carrito-items">
           {items.map(({ producto, cantidad }) => (
-            <tr key={producto.id}>
-              <td>{producto.nombre}</td>
-              <td>{clp(producto.precio)}</td>
-              <td>
+            <article key={producto.id} className="tarjeta item-carrito">
+              <div className="item-imagen" style={{ background: tonoCategoria(producto.categoria) }} aria-hidden="true">
+                {emojiProducto(producto)}
+              </div>
+              <div className="item-info">
+                <h3>{producto.nombre}</h3>
+                <small>{clp(producto.precio)} c/u</small>
+              </div>
+              <div className="item-derecha">
+                <strong>{clp(producto.precio * cantidad)}</strong>
                 <div className="cantidad">
-                  <button className="secundario" onClick={() => cambiar(producto.id, cantidad - 1)} disabled={cantidad <= 1}>
+                  <button
+                    aria-label={`Quitar una unidad de ${producto.nombre}`}
+                    onClick={() => cambiar(producto.id, cantidad - 1)}
+                    disabled={cantidad <= 1}
+                  >
                     −
                   </button>
                   <span>{cantidad}</span>
-                  <button className="secundario" onClick={() => cambiar(producto.id, cantidad + 1)}>
+                  <button
+                    aria-label={`Agregar una unidad de ${producto.nombre}`}
+                    onClick={() => cambiar(producto.id, cantidad + 1)}
+                  >
                     +
                   </button>
                 </div>
-              </td>
-              <td>{clp(producto.precio * cantidad)}</td>
-              <td>
-                <button className="secundario" onClick={() => quitar(producto.id)}>
+                <button className="quitar" onClick={() => quitar(producto.id)}>
                   Quitar
                 </button>
-              </td>
-            </tr>
+              </div>
+            </article>
           ))}
-        </tbody>
-      </table>
-      <p>
-        <strong>
-          {unidades} de {MAX_UNIDADES} unidades · Total {clp(total)}
-        </strong>
-      </p>
-      <div className="acciones">
-        <button className="secundario" onClick={vaciar}>
-          Vaciar carrito
-        </button>
-        <Link to="/catalogo">Seguir comprando</Link>
+          <Link to="/catalogo">← Seguir comprando</Link>
+        </div>
+
+        <aside className="tarjeta resumen">
+          <h2>Resumen</h2>
+          <div className="barra-unidades" aria-hidden="true">
+            <span style={{ width: `${(unidades / MAX_UNIDADES) * 100}%` }} />
+          </div>
+          <div className="resumen-fila">
+            <span>Unidades</span>
+            <span>
+              {unidades} / {MAX_UNIDADES}
+            </span>
+          </div>
+          <div className="resumen-total">
+            <span>Total</span>
+            <span>{clp(total)}</span>
+          </div>
+          <ConfirmarPedido />
+        </aside>
       </div>
-      <ConfirmarPedido />
     </section>
   )
 }

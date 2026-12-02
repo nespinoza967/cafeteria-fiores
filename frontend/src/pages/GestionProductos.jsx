@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api/cliente'
 import { listarTodo, query } from '../api/catalogo'
 import Paginacion from '../components/Paginacion'
+import { emojiProducto, tonoCategoria } from '../utils/emoji'
 import { clp } from '../utils/formato'
 
 export default function GestionProductos() {
@@ -68,20 +69,26 @@ export default function GestionProductos() {
 
   return (
     <section>
-      <div className="acciones encabezado">
-        <h1>Gestión de productos</h1>
+      <div className="encabezado">
+        <div>
+          <h1>Gestión de productos</h1>
+          <p>{datos.count} productos en el catálogo</p>
+        </div>
         <Link className="boton" to="/encargado/productos/nuevo">
           + Nuevo producto
         </Link>
       </div>
 
       <div className="filtros">
-        <input
-          type="search"
-          placeholder="Buscar por nombre o código…"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-        />
+        <div className="buscador">
+          <input
+            type="search"
+            placeholder="Buscar por nombre o código…"
+            aria-label="Buscar por nombre o código"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+        </div>
         <select
           value={categoria}
           onChange={(e) => {
@@ -119,8 +126,7 @@ export default function GestionProductos() {
           <table className="tabla">
             <thead>
               <tr>
-                <th>Código</th>
-                <th>Nombre</th>
+                <th>Producto</th>
                 <th>Categoría</th>
                 <th>Precio</th>
                 <th>Stock</th>
@@ -131,15 +137,28 @@ export default function GestionProductos() {
             <tbody>
               {datos.results.map((p) => (
                 <tr key={p.id}>
-                  <td>{p.codigo}</td>
-                  <td>{p.nombre}</td>
+                  <td>
+                    <div className="celda-producto">
+                      <span className="mini" style={{ background: tonoCategoria(p.categoria) }} aria-hidden="true">
+                        {emojiProducto(p)}
+                      </span>
+                      <div>
+                        <strong>{p.nombre}</strong>
+                        <div className="codigo">{p.codigo}</div>
+                      </div>
+                    </div>
+                  </td>
                   <td>{p.categoria_nombre}</td>
-                  <td>{clp(p.precio)}</td>
+                  <td>
+                    <strong>{clp(p.precio)}</strong>
+                  </td>
                   <td>{p.agotado ? <span className="etiqueta estado-cancelado">Agotado</span> : p.stock}</td>
-                  <td>{p.disponible ? 'Sí' : 'No'}</td>
+                  <td>
+                    <span className={`si-no ${p.disponible ? 'si' : 'no'}`}>{p.disponible ? '● Sí' : '○ No'}</span>
+                  </td>
                   <td className="acciones-fila">
-                    <Link to={`/encargado/productos/${p.id}/editar`}>Editar</Link>
-                    <button className="peligro" onClick={() => setPorEliminar(p)}>
+                    <Link to={`/encargado/productos/${p.id}/editar`}>✏️ Editar</Link>
+                    <button className="peligro chico" onClick={() => setPorEliminar(p)}>
                       Eliminar
                     </button>
                   </td>
@@ -155,6 +174,9 @@ export default function GestionProductos() {
       {porEliminar && (
         <div className="fondo-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar">
           <div className="tarjeta modal">
+            <div className="grande" aria-hidden="true">
+              🗑️
+            </div>
             <h2 id="titulo-eliminar">¿Eliminar producto?</h2>
             <p>
               Vas a eliminar <strong>{porEliminar.codigo} · {porEliminar.nombre}</strong>. Esta acción no se puede

@@ -1,6 +1,7 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { useCarrito } from '../carrito/CarritoContext'
+import { iniciales } from '../utils/emoji'
 
 export default function Menu() {
   const { usuario, esEncargado, cerrarSesion } = useAuth()
@@ -14,30 +15,39 @@ export default function Menu() {
 
   return (
     <header className="menu">
-      <span className="marca">☕ Cafetería Fiores</span>
+      <Link to="/" className="marca">
+        <span className="marca-logo" aria-hidden="true">
+          ☕
+        </span>
+        Cafetería Fiores
+      </Link>
       {usuario && (
         <>
           <nav>
             {esEncargado ? (
               <>
-                <NavLink to="/encargado/productos">Productos</NavLink>
-                <NavLink to="/encargado/pedidos">Pedidos del día</NavLink>
+                <NavLink to="/encargado/pedidos">📋 Pedidos del día</NavLink>
+                <NavLink to="/encargado/productos">🧁 Productos</NavLink>
               </>
             ) : (
               <>
-                <NavLink to="/catalogo">Catálogo</NavLink>
+                <NavLink to="/catalogo">🍽️ Catálogo</NavLink>
                 <NavLink to="/carrito">
-                  Carrito <span className="contador">{unidades}</span>
+                  🛒 Carrito <span className={`contador ${unidades ? '' : 'vacio'}`}>{unidades}</span>
                 </NavLink>
-                <NavLink to="/mis-pedidos">Mis pedidos</NavLink>
+                <NavLink to="/mis-pedidos">🧾 Mis pedidos</NavLink>
               </>
             )}
           </nav>
           <div className="usuario">
-            <span>
-              {usuario.first_name || usuario.username} <small className="rol">{usuario.rol}</small>
+            <span className="avatar" aria-hidden="true">
+              {iniciales(usuario)}
             </span>
-            <button className="secundario" onClick={salir}>
+            <span className="usuario-datos">
+              <strong>{usuario.first_name || usuario.username}</strong>
+              <span className="rol">{usuario.rol}</span>
+            </span>
+            <button className="secundario chico" onClick={salir}>
               Cerrar sesión
             </button>
           </div>

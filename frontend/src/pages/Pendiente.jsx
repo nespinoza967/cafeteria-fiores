@@ -1,9 +1,15 @@
-// Marcador temporal para las pantallas que se implementan en los siguientes commits
+import { Link } from 'react-router-dom'
+
+/** Página para rutas que no existen. */
 export default function Pendiente({ titulo }) {
   return (
-    <div className="tarjeta">
+    <div className="tarjeta vacio-estado">
+      <span className="grande" aria-hidden="true">
+        🧭
+      </span>
       <h2>{titulo}</h2>
-      <p>Pantalla en construcción.</p>
+      <p>La dirección que buscas no existe.</p>
+      <Link to="/">Volver al inicio</Link>
     </div>
   )
 }

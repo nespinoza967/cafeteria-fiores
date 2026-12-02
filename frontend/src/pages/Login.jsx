@@ -25,31 +25,64 @@ export default function Login() {
       const valida = desde && desde !== '/login' && esDeEncargado === (yo.rol === 'encargado')
       navegar(valida ? desde : '/', { replace: true })
     } catch (err) {
-      setError(err.status === 401 ? 'Usuario o contraseña incorrectos.' : err.message)
+      if (err.status === 401) setError('Usuario o contraseña incorrectos.')
+      else if (err.status === 429) setError('Demasiados intentos. Espera un minuto y vuelve a intentarlo.')
+      else setError(err.message)
     } finally {
       setEnviando(false)
     }
   }
 
   return (
-    <form className="tarjeta login" onSubmit={enviar}>
-      <h1>Iniciar sesión</h1>
-      <label>
-        Usuario
-        <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
-      </label>
-      <label>
-        Contraseña
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
-      </label>
-      {error && <p className="alerta error">{error}</p>}
-      <button disabled={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
-    </form>
+    <div className="login-pagina">
+      <section className="login-portada">
+        <div className="login-ilustracion" aria-hidden="true">
+          ☕🥪🧁
+        </div>
+        <div>
+          <h1>Tu pedido listo, sin filas</h1>
+          <p>Arma tu pedido desde el celular, elige la hora de retiro y pásalo a buscar en el recreo.</p>
+        </div>
+        <ul className="login-beneficios">
+          <li>
+            <span>📱</span> Pide desde donde estés
+          </li>
+          <li>
+            <span>⏰</span> Elige cuándo retirarlo
+          </li>
+          <li>
+            <span>✅</span> Te esperamos con todo listo
+          </li>
+        </ul>
+      </section>
+
+      <form className="login" onSubmit={enviar}>
+        <h2>Iniciar sesión</h2>
+        <p className="subtitulo">Ingresa con tu usuario de la cafetería.</p>
+        <label>
+          Usuario
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            placeholder="tu usuario"
+            required
+          />
+        </label>
+        <label>
+          Contraseña
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            placeholder="••••••••"
+            required
+          />
+        </label>
+        {error && <p className="alerta error">{error}</p>}
+        <button disabled={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
+      </form>
+    </div>
   )
 }

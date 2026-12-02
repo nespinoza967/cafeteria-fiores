@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 
 /**
@@ -15,8 +15,14 @@ export default function RutaProtegida({ rol }) {
   if (rol && usuario.rol !== rol) {
     return (
       <div className="tarjeta acceso-denegado">
+        <div className="grande" aria-hidden="true">
+          🔒
+        </div>
         <h2>Acceso denegado</h2>
-        <p>Esta sección es solo para el {rol}. Tu rol es {usuario.rol}.</p>
+        <p>
+          Esta sección es solo para el {rol}. Tu rol es <strong>{usuario.rol}</strong>.
+        </p>
+        <Link to="/">Volver al inicio</Link>
       </div>
     )
   }

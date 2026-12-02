@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api/cliente'
 import { query } from '../api/catalogo'
+import Esqueleto from '../components/Esqueleto'
 import EstadoPedido from '../components/EstadoPedido'
+import LineaEstado from '../components/LineaEstado'
 import Paginacion from '../components/Paginacion'
 import { clp } from '../utils/formato'
 
@@ -60,14 +62,22 @@ export default function PedidosDia() {
 
   return (
     <section>
-      <h1>Pedidos del día</h1>
+      <div className="encabezado">
+        <div>
+          <h1>Pedidos del día</h1>
+          <p>
+            {new Date().toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })} · se
+            actualiza cada 30 segundos
+          </p>
+        </div>
+      </div>
       <div className="pestanas" role="tablist">
         {ESTADOS.map((e) => (
           <button
             key={e.valor}
             role="tab"
             aria-selected={estado === e.valor}
-            className={estado === e.valor ? 'activa' : 'secundario'}
+            className={estado === e.valor ? 'activa' : ''}
             onClick={() => {
               setEstado(e.valor)
               setPagina(1)
@@ -81,26 +91,32 @@ export default function PedidosDia() {
 
       {aviso && <p className={`alerta ${aviso.tipo}`}>{aviso.texto}</p>}
       {error && <p className="alerta error">{error}</p>}
-      {cargando && <p className="estado">Cargando pedidos…</p>}
+      {cargando && <Esqueleto cantidad={2} alto={220} />}
       {!cargando && !error && datos.results.length === 0 && (
-        <p className="estado">
+        <div className="tarjeta vacio-estado">
+          <span className="grande">☕</span>
           No hay pedidos {estado ? `en estado ${NOMBRE_ESTADO[estado]}` : ''} hoy.
-        </p>
+        </div>
       )}
 
-      <div className="lista-pedidos">
+      <div className="lista-pedidos" hidden={cargando}>
         {datos.results.map((p) => (
           <article key={p.id} className="tarjeta pedido">
-            <header className="acciones">
-              <h3>
-                Pedido #{p.id} · Retiro {p.hora_retiro.slice(0, 5)}
-              </h3>
+            <div className="pedido-cabecera">
+              <div>
+                <h3>
+                  Pedido #{p.id} · Retiro {p.hora_retiro.slice(0, 5)}
+                </h3>
+                <div className="pedido-meta">
+                  <span>
+                    👤 {[p.cliente.first_name, p.cliente.last_name].filter(Boolean).join(' ') || p.cliente.username} (
+                    {p.cliente.username})
+                  </span>
+                </div>
+              </div>
               <EstadoPedido pedido={p} />
-            </header>
-            <p className="estado">
-              Cliente: {[p.cliente.first_name, p.cliente.last_name].filter(Boolean).join(' ') || p.cliente.username} (
-              {p.cliente.username})
-            </p>
+            </div>
+            <LineaEstado estado={p.estado} />
             <ul className="detalle">
               {p.detalles.map((d) => (
                 <li key={d.id}>
