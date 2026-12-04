@@ -11,6 +11,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import Categoria, Pedido, Producto
 from .permissions import EsEncargadoOSoloLectura
+from .roles import gestiona_pedidos
 from .serializers import (
     CategoriaSerializer,
     CrearPedidoSerializer,
@@ -128,16 +129,16 @@ class PedidoViewSet(viewsets.ModelViewSet):
     """/api/pedidos/
 
     - Cliente: ve solo sus pedidos (uno ajeno responde 404), los crea y cancela los Pendientes.
-    - Encargado: ve los pedidos del día (?estado=PENDIENTE...) y los avanza en orden.
-    ?fecha=todas permite al encargado ver también días anteriores."""
+    - Encargado y barista: ven los pedidos del día (?estado=PENDIENTE...) y los avanzan en orden.
+    ?fecha=todas permite ver también días anteriores."""
 
     serializer_class = PedidoSerializer
     http_method_names = ['get', 'post', 'head', 'options']
 
     def get_queryset(self):
         usuario = self.request.user
-        pedidos = Pedido.objects.select_related('cliente').prefetch_related('detalles__producto')
-        if usuario.is_staff:
+        pedidos = Pedido.objects.select_related('cliente').prefetch_related('detalles__producto', 'cliente__groups')
+        if gestiona_pedidos(usuario):
             if self.request.query_params.get('fecha') != 'todas':
                 pedidos = pedidos.filter(fecha__date=timezone.localdate())
         else:
@@ -150,7 +151,7 @@ class PedidoViewSet(viewsets.ModelViewSet):
         return pedidos
 
     def create(self, request, *args, **kwargs):
-        if request.user.is_staff:
+        if gestiona_pedidos(request.user):
             raise PermissionDenied('Solo los clientes pueden crear pedidos.')
         entrada = CrearPedidoSerializer(data=request.data, context={'request': request})
         entrada.is_valid(raise_exception=True)
@@ -160,7 +161,7 @@ class PedidoViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def cancelar(self, request, pk=None):
         """POST /api/pedidos/{id}/cancelar/ · solo el dueño y solo si está Pendiente; repone el stock."""
-        if request.user.is_staff:
+        if gestiona_pedidos(request.user):
             raise PermissionDenied('Solo el cliente puede cancelar su pedido.')
         with transaction.atomic():
             pedido = Pedido.objects.select_for_update().get(pk=self.get_object().pk)
@@ -177,10 +178,10 @@ class PedidoViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def avanzar(self, request, pk=None):
-        """POST /api/pedidos/{id}/avanzar/ · solo el encargado; pasa al estado siguiente
+        """POST /api/pedidos/{id}/avanzar/ · solo encargado y barista; pasa al estado siguiente
         (Pendiente → En preparación → Listo → Entregado), sin saltar ni retroceder."""
-        if not request.user.is_staff:
-            raise PermissionDenied('Solo el encargado puede cambiar el estado de un pedido.')
+        if not gestiona_pedidos(request.user):
+            raise PermissionDenied('Solo el encargado o el barista pueden cambiar el estado de un pedido.')
         with transaction.atomic():
             pedido = Pedido.objects.select_for_update().get(pk=self.get_object().pk)
             siguiente = Pedido.SIGUIENTE_ESTADO.get(pedido.estado)
