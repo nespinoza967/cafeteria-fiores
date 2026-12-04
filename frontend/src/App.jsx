@@ -26,8 +26,8 @@ function VolverArriba() {
 
 // "/" lleva a la pantalla principal de cada rol
 function Inicio() {
-  const { esEncargado } = useAuth()
-  return <Navigate to={esEncargado ? '/encargado/pedidos' : '/catalogo'} replace />
+  const { gestionaPedidos } = useAuth()
+  return <Navigate to={gestionaPedidos ? '/encargado/pedidos' : '/catalogo'} replace />
 }
 
 export default function App() {
@@ -48,17 +48,21 @@ export default function App() {
             </Route>
 
             {/* Solo clientes */}
-            <Route element={<RutaProtegida rol="cliente" />}>
+            <Route element={<RutaProtegida roles={['cliente']} />}>
               <Route path="/catalogo" element={<Catalogo />} />
               <Route path="/carrito" element={<Carrito />} />
               <Route path="/mis-pedidos" element={<MisPedidos />} />
             </Route>
 
-            {/* Solo encargado */}
-            <Route element={<RutaProtegida rol="encargado" />}>
+            {/* Solo encargado: el barista no administra el catálogo */}
+            <Route element={<RutaProtegida roles={['encargado']} />}>
               <Route path="/encargado/productos" element={<GestionProductos />} />
               <Route path="/encargado/productos/nuevo" element={<FormProducto />} />
               <Route path="/encargado/productos/:id/editar" element={<FormProducto />} />
+            </Route>
+
+            {/* Encargado y barista */}
+            <Route element={<RutaProtegida roles={['encargado', 'barista']} />}>
               <Route path="/encargado/pedidos" element={<PedidosDia />} />
             </Route>
 
