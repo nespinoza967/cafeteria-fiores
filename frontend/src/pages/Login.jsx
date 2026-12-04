@@ -2,13 +2,6 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 
-// Roles que pueden entrar a cada ruta (las mismas reglas que App.jsx)
-function rolesDeRuta(ruta) {
-  if (ruta.startsWith('/encargado/pedidos')) return ['encargado', 'barista']
-  if (ruta.startsWith('/encargado')) return ['encargado']
-  return ['cliente']
-}
-
 export default function Login() {
   const { usuario, iniciarSesion } = useAuth()
   const navegar = useNavigate()
@@ -28,7 +21,8 @@ export default function Login() {
       const yo = await iniciarSesion(username, password)
       // Vuelve a la página pedida solo si corresponde al rol del usuario que entró
       const desde = ubicacion.state?.desde
-      const valida = desde && desde !== '/login' && rolesDeRuta(desde).includes(yo.rol)
+      const esDeEncargado = desde?.startsWith('/encargado')
+      const valida = desde && desde !== '/login' && esDeEncargado === (yo.rol === 'encargado')
       navegar(valida ? desde : '/', { replace: true })
     } catch (err) {
       if (err.status === 401) setError('Usuario o contraseña incorrectos.')

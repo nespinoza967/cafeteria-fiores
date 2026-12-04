@@ -26,7 +26,7 @@ export default function PedidosDia() {
   const [aviso, setAviso] = useState(null)
   const [avanzando, setAvanzando] = useState(null)
 
-  // La API ya entrega solo los pedidos de hoy al encargado y al barista
+  // La API ya entrega solo los pedidos de hoy al encargado
   const cargar = useCallback(
     ({ silencioso = false } = {}) => {
       if (!silencioso) setCargando(true)

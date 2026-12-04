@@ -4,7 +4,7 @@ import { useCarrito } from '../carrito/CarritoContext'
 import { iniciales } from '../utils/emoji'
 
 export default function Menu() {
-  const { usuario, esEncargado, gestionaPedidos, cerrarSesion } = useAuth()
+  const { usuario, esEncargado, cerrarSesion } = useAuth()
   const { unidades } = useCarrito()
   const navegar = useNavigate()
 
@@ -24,10 +24,10 @@ export default function Menu() {
       {usuario && (
         <>
           <nav>
-            {gestionaPedidos ? (
+            {esEncargado ? (
               <>
                 <NavLink to="/encargado/pedidos">📋 Pedidos del día</NavLink>
-                {esEncargado && <NavLink to="/encargado/productos">🧁 Productos</NavLink>}
+                <NavLink to="/encargado/productos">🧁 Productos</NavLink>
               </>
             ) : (
               <>

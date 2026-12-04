@@ -53,8 +53,6 @@ export function AuthProvider({ children }) {
     usuario,
     cargando,
     esEncargado: usuario?.rol === 'encargado',
-    // El encargado y el barista ven los pedidos del día y avanzan su estado
-    gestionaPedidos: usuario?.rol === 'encargado' || usuario?.rol === 'barista',
     iniciarSesion,
     registrar,
     cerrarSesion,

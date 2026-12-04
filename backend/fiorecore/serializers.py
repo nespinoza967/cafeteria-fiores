@@ -10,11 +10,10 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import Categoria, DetallePedido, Pedido, Producto
-from .roles import obtener_rol
 
 
 class UsuarioSerializer(serializers.ModelSerializer):
-    """Usuario conectado con su rol: encargado (is_staff), barista (grupo "barista") o cliente."""
+    """Usuario conectado con su rol: encargado (is_staff) o cliente."""
 
     rol = serializers.SerializerMethodField()
 
@@ -23,7 +22,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
         fields = ['id', 'username', 'first_name', 'last_name', 'email', 'rol']
 
     def get_rol(self, usuario):
-        return obtener_rol(usuario)
+        return 'encargado' if usuario.is_staff else 'cliente'
 
 
 # ---------------------------------------------------------------- Cuentas

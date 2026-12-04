@@ -3,7 +3,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 class EsEncargadoOSoloLectura(BasePermission):
     """Cualquier usuario autenticado puede leer (GET); solo el encargado (is_staff)
-    puede crear, editar o eliminar. Un cliente o un barista que lo intenta recibe 403."""
+    puede crear, editar o eliminar. Un cliente que lo intenta recibe 403."""
 
     message = 'Solo el encargado puede modificar el catálogo.'
 
