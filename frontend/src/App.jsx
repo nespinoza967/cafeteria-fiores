@@ -54,16 +54,16 @@ export default function App() {
               <Route path="/mis-pedidos" element={<MisPedidos />} />
             </Route>
 
-            {/* Solo encargado: el barista no administra el catálogo */}
+            {/* Solo encargado: el barista no modifica el catálogo */}
             <Route element={<RutaProtegida roles={['encargado']} />}>
-              <Route path="/encargado/productos" element={<GestionProductos />} />
               <Route path="/encargado/productos/nuevo" element={<FormProducto />} />
               <Route path="/encargado/productos/:id/editar" element={<FormProducto />} />
             </Route>
 
-            {/* Encargado y barista */}
+            {/* Encargado y barista (el barista ve los productos en modo lectura) */}
             <Route element={<RutaProtegida roles={['encargado', 'barista']} />}>
               <Route path="/encargado/pedidos" element={<PedidosDia />} />
+              <Route path="/encargado/productos" element={<GestionProductos />} />
             </Route>
 
             <Route path="*" element={<Pendiente titulo="Página no encontrada" />} />

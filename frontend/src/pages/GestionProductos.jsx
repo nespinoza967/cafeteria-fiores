@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api/cliente'
+import { useAuth } from '../auth/AuthContext'
 import { listarTodo, query } from '../api/catalogo'
 import Paginacion from '../components/Paginacion'
 import { emojiProducto, tonoCategoria } from '../utils/emoji'
@@ -8,6 +9,8 @@ import { clp } from '../utils/formato'
 
 export default function GestionProductos() {
   const ubicacion = useLocation()
+  // El barista ve el mismo listado, pero sin crear, editar ni eliminar (la API también le responde 403)
+  const { esEncargado: puedeModificar } = useAuth()
   const [categorias, setCategorias] = useState([])
   const [busqueda, setBusqueda] = useState('')
   const [busquedaAplicada, setBusquedaAplicada] = useState('')
@@ -71,12 +74,17 @@ export default function GestionProductos() {
     <section>
       <div className="encabezado">
         <div>
-          <h1>Gestión de productos</h1>
-          <p>{datos.count} productos en el catálogo</p>
+          <h1>{puedeModificar ? 'Gestión de productos' : 'Catálogo de productos'}</h1>
+          <p>
+            {datos.count} productos en el catálogo
+            {!puedeModificar && <span className="etiqueta solo-lectura">👁️ Solo lectura</span>}
+          </p>
         </div>
-        <Link className="boton" to="/encargado/productos/nuevo">
-          + Nuevo producto
-        </Link>
+        {puedeModificar && (
+          <Link className="boton" to="/encargado/productos/nuevo">
+            + Nuevo producto
+          </Link>
+        )}
       </div>
 
       <div className="filtros">
@@ -131,7 +139,7 @@ export default function GestionProductos() {
                 <th>Precio</th>
                 <th>Stock</th>
                 <th>Disponible</th>
-                <th></th>
+                {puedeModificar && <th></th>}
               </tr>
             </thead>
             <tbody>
@@ -156,12 +164,14 @@ export default function GestionProductos() {
                   <td>
                     <span className={`si-no ${p.disponible ? 'si' : 'no'}`}>{p.disponible ? '● Sí' : '○ No'}</span>
                   </td>
-                  <td className="acciones-fila">
-                    <Link to={`/encargado/productos/${p.id}/editar`}>✏️ Editar</Link>
-                    <button className="peligro chico" onClick={() => setPorEliminar(p)}>
-                      Eliminar
-                    </button>
-                  </td>
+                  {puedeModificar && (
+                    <td className="acciones-fila">
+                      <Link to={`/encargado/productos/${p.id}/editar`}>✏️ Editar</Link>
+                      <button className="peligro chico" onClick={() => setPorEliminar(p)}>
+                        Eliminar
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

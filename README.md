@@ -25,7 +25,7 @@ Se cargan con los datos de prueba (`backend/fiorecore/fixtures/datos_prueba.json
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `encargado` | `Encargado123!` | Encargado (también entra a Django Admin) |
-| `barista` | `Barista123!` | Barista: ve y avanza los pedidos del día; no modifica el catálogo ni entra a Django Admin |
+| `barista` | `Barista123!` | Barista: ve y avanza los pedidos del día y ve el catálogo completo en modo lectura; no lo modifica ni entra a Django Admin |
 | `cliente1` | `Cliente123!` | Cliente |
 | `cliente2` | `Cliente123!` | Cliente |
 
@@ -109,7 +109,7 @@ Todos los endpoints están bajo `/api/` y responden en JSON. Todos, salvo login 
 
 | Método | Endpoint | Descripción | Acceso |
 |---|---|---|---|
-| GET | `/api/categorias/` | Lista de categorías (el cliente solo ve las activas) | Autenticado |
+| GET | `/api/categorias/` | Lista de categorías (el cliente solo ve las activas; encargado y barista, todas) | Autenticado |
 | POST | `/api/categorias/` | Crear categoría → 201 | Encargado (cliente y barista: 403) |
 | GET | `/api/categorias/{id}/` | Detalle → 200 / 404 | Autenticado |
 | PUT / PATCH | `/api/categorias/{id}/` | Editar → 200 / 400 | Encargado (cliente y barista: 403) |
@@ -120,7 +120,7 @@ Todos los endpoints están bajo `/api/` y responden en JSON. Todos, salvo login 
 | PUT / PATCH | `/api/productos/{id}/` | Editar → 200 / 400 | Encargado (cliente y barista: 403) |
 | DELETE | `/api/productos/{id}/` | Eliminar → 204; **409** si figura en algún pedido | Encargado |
 
-Validaciones de producto: código con formato `CAF-000`, precio de $100 a $20.000 y stock no negativo. El cliente solo ve productos disponibles de categorías activas; los que no tienen stock aparecen con `agotado: true`.
+Validaciones de producto: código con formato `CAF-000`, precio de $100 a $20.000 y stock no negativo. El cliente solo ve productos disponibles de categorías activas; los que no tienen stock aparecen con `agotado: true`. El encargado y el barista ven el catálogo completo, pero el barista solo en modo lectura (403 al crear, editar o eliminar).
 
 ### Pedidos
 

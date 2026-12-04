@@ -100,6 +100,22 @@ class RolBaristaTests(TestCase):
         self.assertEqual(api.get('/api/categorias/').status_code, 200)
         self.assertEqual(api.get('/api/productos/').status_code, 200)
 
+    def test_barista_ve_el_catalogo_completo_como_el_encargado(self):
+        # Lo no disponible y las categorías inactivas: el barista los ve, el cliente no
+        inactiva = Categoria.objects.create(nombre='Temporada', activa=False)
+        Producto.objects.create(
+            categoria=self.categoria, codigo='CAF-002', nombre='Té', precio=1200, stock=5, disponible=False,
+        )
+        Producto.objects.create(categoria=inactiva, codigo='CAF-003', nombre='Ponche', precio=1800, stock=5)
+        for usuario, productos, categorias in [
+            (self.barista, 3, 2), (self.encargado, 3, 2), (self.cliente, 1, 1),
+        ]:
+            with self.subTest(usuario=usuario.username):
+                api = self.cliente_api(usuario)
+                self.assertEqual(api.get('/api/productos/').data['count'], productos)
+                self.assertEqual(api.get('/api/categorias/').data['count'], categorias)
+        self.assertEqual(self.cliente_api(self.barista).get('/api/productos/?disponible=false').data['count'], 1)
+
     def test_barista_no_modifica_categorias(self):
         api = self.cliente_api(self.barista)
         url = f'/api/categorias/{self.categoria.pk}/'

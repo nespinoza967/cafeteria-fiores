@@ -32,3 +32,9 @@ def obtener_rol(usuario):
 def gestiona_pedidos(usuario):
     """Encargado y barista ven los pedidos del día y avanzan su estado."""
     return obtener_rol(usuario) in (ENCARGADO, BARISTA)
+
+
+def ve_catalogo_completo(usuario):
+    """Encargado y barista ven todo el catálogo (también lo no disponible y las
+    categorías inactivas). Solo el encargado lo modifica: el barista lo ve en modo lectura."""
+    return obtener_rol(usuario) in (ENCARGADO, BARISTA)

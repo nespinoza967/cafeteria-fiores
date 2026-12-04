@@ -929,6 +929,15 @@ textarea {
   border-radius: 50%;
   background: currentColor;
 }
+/* Barista en la página de productos: solo puede mirar */
+.etiqueta.solo-lectura {
+  margin-left: 10px;
+  background: var(--info-fondo);
+  color: var(--info);
+}
+.etiqueta.solo-lectura::before {
+  display: none;
+}
 .estado-pendiente {
   background: var(--aviso-fondo);
   color: var(--aviso);

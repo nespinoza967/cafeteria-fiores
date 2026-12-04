@@ -11,7 +11,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import Categoria, Pedido, Producto
 from .permissions import EsEncargadoOSoloLectura
-from .roles import gestiona_pedidos
+from .roles import gestiona_pedidos, ve_catalogo_completo
 from .serializers import (
     CategoriaSerializer,
     CrearPedidoSerializer,
@@ -79,7 +79,8 @@ def valor_booleano(texto):
 
 
 class CategoriaViewSet(EliminarProtegidoMixin, viewsets.ModelViewSet):
-    """/api/categorias/ · el cliente solo ve las categorías activas."""
+    """/api/categorias/ · el cliente solo ve las categorías activas;
+    encargado y barista las ven todas (el barista solo en modo lectura)."""
 
     serializer_class = CategoriaSerializer
     permission_classes = [EsEncargadoOSoloLectura]
@@ -87,7 +88,7 @@ class CategoriaViewSet(EliminarProtegidoMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         categorias = Categoria.objects.all()
-        if not self.request.user.is_staff:
+        if not ve_catalogo_completo(self.request.user):
             categorias = categorias.filter(activa=True)
         return categorias
 
@@ -97,7 +98,8 @@ class ProductoViewSet(EliminarProtegidoMixin, viewsets.ModelViewSet):
     ?search=texto (nombre o código) · ?categoria=id · ?disponible=true|false
 
     El cliente solo ve productos disponibles de categorías activas
-    (los agotados sí aparecen, marcados con agotado=true)."""
+    (los agotados sí aparecen, marcados con agotado=true). Encargado y barista
+    ven el catálogo completo; el barista no puede modificarlo (403)."""
 
     serializer_class = ProductoSerializer
     permission_classes = [EsEncargadoOSoloLectura]
@@ -105,7 +107,7 @@ class ProductoViewSet(EliminarProtegidoMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         productos = Producto.objects.select_related('categoria')
-        if not self.request.user.is_staff:
+        if not ve_catalogo_completo(self.request.user):
             productos = productos.filter(disponible=True, categoria__activa=True)
 
         # El ORM envía estos valores como parámetros: no hay riesgo de inyección SQL

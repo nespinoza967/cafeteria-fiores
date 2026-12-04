@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 
 // Roles que pueden entrar a cada ruta (las mismas reglas que App.jsx)
 function rolesDeRuta(ruta) {
-  if (ruta.startsWith('/encargado/pedidos')) return ['encargado', 'barista']
+  if (ruta === '/encargado/pedidos' || ruta === '/encargado/productos') return ['encargado', 'barista']
   if (ruta.startsWith('/encargado')) return ['encargado']
   return ['cliente']
 }
