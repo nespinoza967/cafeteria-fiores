@@ -20,12 +20,11 @@ Evaluación N°4 · Programación Back End (TI3041).
 
 ## Usuarios de prueba
 
-Se cargan con los datos de prueba (`backend/fiorecore/fixtures/datos_prueba.json`); el barista, con `usuario_barista.json`.
+Se cargan con los datos de prueba (`backend/fiorecore/fixtures/datos_prueba.json`).
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `encargado` | `Encargado123!` | Encargado (también entra a Django Admin) |
-| `barista` | `Barista123!` | Barista: ve y avanza los pedidos del día; no modifica el catálogo ni entra a Django Admin |
 | `cliente1` | `Cliente123!` | Cliente |
 | `cliente2` | `Cliente123!` | Cliente |
 
@@ -44,7 +43,7 @@ venv\Scripts\activate          # Windows  (Linux/Mac: source venv/bin/activate)
 pip install -r requirements.txt
 copy .env.example .env         # Linux/Mac: cp .env.example .env  → luego completar SECRET_KEY
 python manage.py migrate
-python manage.py cargar_datos_iniciales   # datos de prueba (si la base está vacía) y usuario barista
+python manage.py loaddata datos_prueba
 python manage.py runserver
 ```
 
@@ -103,21 +102,21 @@ Todos los endpoints están bajo `/api/` y responden en JSON. Todos, salvo login 
 | POST | `/api/auth/login/` | `{username, password}` → `{access, refresh}`. `username` puede ser el usuario o el correo. El token de acceso dura 30 minutos. Máximo 10 intentos por minuto (después responde **429**) | Público |
 | POST | `/api/auth/registro/` | `{first_name, last_name, email, password, password2}` → 201 con `{usuario, access, refresh}`. Siempre crea un **cliente** y el correo pasa a ser el usuario. Contraseña: mínimo 8 caracteres, 1 mayúscula, 1 número y 1 carácter especial; se guarda cifrada (PBKDF2). Máximo 5 registros por minuto | Público |
 | POST | `/api/auth/refresh/` | `{refresh}` → `{access}` nuevo | Público (requiere el token de refresco) |
-| GET | `/api/me/` | Usuario conectado y su `rol` (`cliente`, `encargado` o `barista`) | Autenticado |
+| GET | `/api/me/` | Usuario conectado y su `rol` (`cliente` o `encargado`) | Autenticado |
 
 ### Catálogo
 
 | Método | Endpoint | Descripción | Acceso |
 |---|---|---|---|
 | GET | `/api/categorias/` | Lista de categorías (el cliente solo ve las activas) | Autenticado |
-| POST | `/api/categorias/` | Crear categoría → 201 | Encargado (cliente y barista: 403) |
+| POST | `/api/categorias/` | Crear categoría → 201 | Encargado (cliente: 403) |
 | GET | `/api/categorias/{id}/` | Detalle → 200 / 404 | Autenticado |
-| PUT / PATCH | `/api/categorias/{id}/` | Editar → 200 / 400 | Encargado (cliente y barista: 403) |
+| PUT / PATCH | `/api/categorias/{id}/` | Editar → 200 / 400 | Encargado |
 | DELETE | `/api/categorias/{id}/` | Eliminar → 204; **409** si tiene productos | Encargado |
 | GET | `/api/productos/` | Lista. Filtros: `?search=` (nombre o código), `?categoria=<id>`, `?disponible=true\|false` | Autenticado |
-| POST | `/api/productos/` | Crear producto → 201 / 400 con errores por campo | Encargado (cliente y barista: 403) |
+| POST | `/api/productos/` | Crear producto → 201 / 400 con errores por campo | Encargado (cliente: 403) |
 | GET | `/api/productos/{id}/` | Detalle → 200 / 404 | Autenticado |
-| PUT / PATCH | `/api/productos/{id}/` | Editar → 200 / 400 | Encargado (cliente y barista: 403) |
+| PUT / PATCH | `/api/productos/{id}/` | Editar → 200 / 400 | Encargado |
 | DELETE | `/api/productos/{id}/` | Eliminar → 204; **409** si figura en algún pedido | Encargado |
 
 Validaciones de producto: código con formato `CAF-000`, precio de $100 a $20.000 y stock no negativo. El cliente solo ve productos disponibles de categorías activas; los que no tienen stock aparecen con `agotado: true`.
@@ -126,11 +125,11 @@ Validaciones de producto: código con formato `CAF-000`, precio de $100 a $20.00
 
 | Método | Endpoint | Descripción | Acceso |
 |---|---|---|---|
-| GET | `/api/pedidos/` | Cliente: sus pedidos. Encargado y barista: los pedidos de hoy. Filtro `?estado=PENDIENTE` (encargado y barista pueden usar `?fecha=todas`) | Autenticado |
-| POST | `/api/pedidos/` | Crear pedido (ver el cuerpo más abajo) → 201 / 400 | Cliente (encargado y barista: 403) |
-| GET | `/api/pedidos/{id}/` | Detalle con productos, precios y total. El pedido de otro cliente responde **404** | Dueño, encargado o barista |
+| GET | `/api/pedidos/` | Cliente: sus pedidos. Encargado: los pedidos de hoy. Filtro `?estado=PENDIENTE` (el encargado puede usar `?fecha=todas`) | Autenticado |
+| POST | `/api/pedidos/` | Crear pedido (ver el cuerpo más abajo) → 201 / 400 | Cliente (encargado: 403) |
+| GET | `/api/pedidos/{id}/` | Detalle con productos, precios y total. El pedido de otro cliente responde **404** | Dueño o encargado |
 | POST | `/api/pedidos/{id}/cancelar/` | Cancela un pedido Pendiente y repone el stock | Dueño (cliente) |
-| POST | `/api/pedidos/{id}/avanzar/` | Pendiente → En preparación → Listo → Entregado, sin saltar ni retroceder | Encargado o barista (cliente: 403) |
+| POST | `/api/pedidos/{id}/avanzar/` | Pendiente → En preparación → Listo → Entregado, sin saltar ni retroceder | Encargado (cliente: 403) |
 
 Cuerpo para crear un pedido:
 
@@ -158,7 +157,6 @@ backend/
     serializers.py       validaciones y reglas de negocio de la API
     views.py             endpoints (ViewSets) y control de acceso
     permissions.py       solo el encargado modifica el catálogo
-    roles.py             rol de cada usuario: encargado (is_staff), barista (grupo) o cliente
     fixtures/            datos de prueba
   build.sh               script de despliegue en Render
 frontend/
